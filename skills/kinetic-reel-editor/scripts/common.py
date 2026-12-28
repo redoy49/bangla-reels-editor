@@ -91,18 +91,18 @@ BANGLA_FONTS = {
 }
 STYLE_FONTS = [("Montserrat", "Montserrat.ttf", "100 900", {}), ("Anybody", "Anybody.ttf", "100 900", {"stretch": "50% 150%"}), ("InterI", "Inter-Italic.ttf", "100 900", {"style": "italic"}), ("ArimoI", "Arimo-Italic.ttf", "400 700", {"style": "italic"}), ("BarlowC", "BarlowCondensed-Bold.ttf", "700", {}), ("Jost", "Jost.ttf", "100 900", {}), ("Pinyon", "PinyonScript-Regular.ttf", "400", {}), ("Allura", "Allura-Regular.ttf", "400", {})]
 def pick_fonts(text, custom=None):
-    """bundled Bangla fonts (Noto Sans Bengali default, Noto Serif Bengali, Tiro Bangla, SolaimanLipi, Anek Bangla); sibling fonts are fetched for other scripts"""
+    """bundled Bangla fonts (SolaimanLipi default with Regular+Bold, Noto Sans Bengali, Noto Serif Bengali, Tiro Bangla, Anek Bangla); sibling fonts are fetched for other scripts"""
     b = os.path.join(SKILL, "assets/fonts/")
     bangla_faces = [
+        {"family": "SolaimanLipi", "file": b + "SolaimanLipi.ttf", "weight": "400"},
+        {"family": "SolaimanLipi", "file": b + "SolaimanLipi-Bold.ttf", "weight": "700"},
         {"family": "NotoSansBengali", "file": b + "NotoSansBengali.ttf", "weight": "100 900", "stretch": "62.5% 100%"},
         {"family": "NotoSerifBengali", "file": b + "NotoSerifBengali.ttf", "weight": "100 900", "stretch": "62.5% 100%"},
         {"family": "TiroBangla", "file": b + "TiroBangla-Regular.ttf", "weight": "400"},
-        {"family": "SolaimanLipi", "file": b + "SolaimanLipi.ttf", "weight": "400"},
-        {"family": "SolaimanLipi", "file": b + "SolaimanLipi-Bold.ttf", "weight": "700"},
         {"family": "KRE", "file": b + "AnekBangla.ttf", "weight": "100 800", "stretch": "75% 125%"},
     ]
     faces = bangla_faces + [{"family": "Inter", "file": b + "Inter.ttf", "weight": "100 900"}] + [{"family": n, "file": b + f, "weight": w, **x} for n, f, w, x in STYLE_FONTS]
-    fam = ["NotoSansBengali", "KRE"]; hw, lw = 700, 400
+    fam = ["SolaimanLipi", "NotoSansBengali", "KRE"]; hw, lw = 700, 400
     found = [s for s, rx in SCRIPTS if s != "bengali" and re.search(rx, text)]
     if "japanese" in found: found = [f for f in found if f != "chinese"]
     for s in found:
@@ -113,6 +113,7 @@ def pick_fonts(text, custom=None):
     if custom:
         if isinstance(custom, str) and custom.lower() in BANGLA_FONTS:
             fn, hw, lw = BANGLA_FONTS[custom.lower()]
+            if fn in fam: fam.remove(fn)
             fam.insert(0, fn)
         else:
             if isinstance(custom, str): custom = {"hero": custom}

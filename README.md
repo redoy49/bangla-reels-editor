@@ -1,66 +1,67 @@
 <p align="center">
-  <img src="docs/banner.jpg" alt="Kinetic Reel Editor: frames from kinetic typography reels made by an AI video editing skill from talking videos" width="100%">
+  <img src="docs/banner.jpg" alt="Frames from kinetic typography reels edited from talking videos" width="100%">
 </p>
 
-<h1 align="center">Kinetic Reel Editor</h1>
+<h1 align="center">Bangla Reels Editor</h1>
 
 <p align="center">
-  <b>Give your AI agent a talking video. Get back a finished reel.</b><br>
-  A free, open-source AI video editing skill for Claude, Claude Code, Codex, Gemini CLI and Cursor.<br>
-  Word-timed captions, text behind the speaker, 3D objects, maps, transitions, sound effects and music.
+  Drop a raw talking video into your AI agent and get a finished vertical reel back.<br>
+  Works with Claude Code, Codex, Gemini CLI, and Cursor on your own machine.
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
-  <a href="https://github.com/aminulzisan/kinetic-reel-editor/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/aminulzisan/kinetic-reel-editor"></a>
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-blue">
-  <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img alt="Website" src="https://img.shields.io/badge/site-live%20demo-3cba12"></a>
+  <img alt="Bangla + English" src="https://img.shields.io/badge/language-Bangla%20%2B%20English-1f6feb">
 </p>
 
-<p align="center">
-  <a href="https://github.com/aminulzisan/kinetic-reel-editor/releases/latest/download/kinetic-reel-editor-for-any-agent.zip"><b>⬇ Download the skill</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://aminulzisan.github.io/kinetic-reel-editor/"><b>▶ Watch the samples with sound</b></a>
-</p>
+This repo is built for turning raw talking clips into 9:16 Reels, Shorts, and TikToks with proper Bangla typography. It handles transcription, word-level timing, cutouts for text behind the speaker, 3D props, animated maps, transitions, sound effects, and background music. Everything renders locally with Python, Playwright (Chromium), FFmpeg, OpenCV, and Sherpa-ONNX.
+
+## Bangla fonts included
+
+`SolaimanLipi` is the default because it ships with both Regular (400) and Bold (700) weights, which keeps kinetic hero words crisp and heavy. You can switch presets inside `plan.json` with `"font"`.
+
+| Preset | Font | Notes |
+| --- | --- | --- |
+| `"solaimanlipi"` | SolaimanLipi (400 + 700) | Default for Bangla reels |
+| `"noto-sans"` | Noto Sans Bengali (100 to 900) | Clean variable sans-serif |
+| `"noto-serif"` | Noto Serif Bengali (100 to 900) | Editorial serif look |
+| `"tiro-bangla"` | Tiro Bangla (400) | Traditional book-style serif (regular weight only) |
+| `"anek"` | Anek Bangla (100 to 800) | Wide, heavy display option |
 
 ## Samples
 
-**New in 1.3.0:** 61 modern sound effects, matched to each moment, and support for your own sound pack. [See what changed](CHANGELOG.md).
-
-Seven reels, covering all six styles. Click any of them to watch it with sound.
+Seven example clips cover the six built-in styles. `neon` and `canvas` use the same source footage edited differently, and so do `glow` and `studio`.
 
 <table>
   <tr>
-    <td width="25%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/"><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample: orange captions behind the speaker with an hourglass and cooler" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>neon</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#neon"><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample: glowing blue captions in a violet room" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>glow</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#glow"><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample: lit yellow words over natural footage" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>aqua</code> · 51 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#aqua"><img src="docs/samples/aqua-preview.gif" alt="Aqua style reel sample: bold white captions in a cool teal room and airy white scenes" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><img src="docs/samples/cooler-preview.gif" alt="English kinetic typography reel sample" width="100%"></td>
+    <td width="25%" align="center"><b><code>neon</code> · 41 s</b><br><img src="docs/samples/neon-preview.gif" alt="Neon style reel sample" width="100%"></td>
+    <td width="25%" align="center"><b><code>glow</code> · 23 s</b><br><img src="docs/samples/glow-preview.gif" alt="Glow style reel sample" width="100%"></td>
+    <td width="25%" align="center"><b><code>aqua</code> · 51 s</b><br><img src="docs/samples/aqua-preview.gif" alt="Aqua style reel sample" width="100%"></td>
   </tr>
   <tr>
-    <td width="25%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#bangla"><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample: green captions behind the speaker, cash, laptop and headset props" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>canvas</code> · 41 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#canvas"><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample: bold type on red and white scenes with sound-wave bars" width="100%"></a></td>
-    <td width="25%" align="center"><b><code>studio</code> · 23 s</b><br><a href="https://aminulzisan.github.io/kinetic-reel-editor/#studio"><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample: orange italic captions and white scenes" width="100%"></a></td>
+    <td width="25%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample" width="100%"></td>
+    <td width="25%" align="center"><b><code>canvas</code> · 41 s</b><br><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample" width="100%"></td>
+    <td width="25%" align="center"><b><code>studio</code> · 23 s</b><br><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample" width="100%"></td>
   </tr>
 </table>
 
-`neon` and `canvas` are the same clip edited twice. So are `glow` and `studio`.
-
 <details>
-<summary><b>See still frames from the two <code>kinetic</code> reels</b></summary>
+<summary><b>Still frames from the two <code>kinetic</code> reels</b></summary>
 
-**From the English reel**
+**English reel**
 
 | Text behind the speaker | Custom artwork | Counting numbers |
 | :---: | :---: | :---: |
-| <img src="docs/samples/cooler-frame-1.jpg" alt="Orange fence headline tucked behind the speaker's head" width="230"> | <img src="docs/samples/cooler-frame-2.jpg" alt="Open cooler with a separate ice compartment" width="230"> | <img src="docs/samples/cooler-frame-3.jpg" alt="31 features counter above an orange cooler" width="230"> |
+| <img src="docs/samples/cooler-frame-1.jpg" alt="Orange headline tucked behind the speaker" width="230"> | <img src="docs/samples/cooler-frame-2.jpg" alt="Open cooler with ice compartment" width="230"> | <img src="docs/samples/cooler-frame-3.jpg" alt="31 features counter" width="230"> |
 
-**From the Bangla reel**
+**Bangla reel**
 
 | Text behind the speaker | Named 3D objects | Turning to dust |
 | :---: | :---: | :---: |
-| <img src="docs/samples/frame-1.jpg" alt="Large caption tucked behind the speaker's head" width="230"> | <img src="docs/samples/frame-2.jpg" alt="3D object with an animated caption" width="230"> | <img src="docs/samples/frame-3.jpg" alt="3D briefcase dissolving into dust" width="230"> |
+| <img src="docs/samples/frame-1.jpg" alt="Large Bangla caption behind the speaker" width="230"> | <img src="docs/samples/frame-2.jpg" alt="3D object with animated caption" width="230"> | <img src="docs/samples/frame-3.jpg" alt="3D briefcase dissolving into dust" width="230"> |
 | **Big hero words** | **Recoloured props** | **Red for negatives** |
-| <img src="docs/samples/frame-4.jpg" alt="English is a MUST headline above the speaker" width="230"> | <img src="docs/samples/frame-5.jpg" alt="3D calendar in the reel's accent colour" width="230"> | <img src="docs/samples/frame-6.jpg" alt="Red alert headline behind the speaker" width="230"> |
+| <img src="docs/samples/frame-4.jpg" alt="Hero headline above the speaker" width="230"> | <img src="docs/samples/frame-5.jpg" alt="3D calendar in the accent colour" width="230"> | <img src="docs/samples/frame-6.jpg" alt="Red alert headline behind the speaker" width="230"> |
 
 </details>
 
@@ -68,91 +69,66 @@ Seven reels, covering all six styles. Click any of them to watch it with sound.
 
 | Style | Look | Good for |
 | --- | --- | --- |
-| `kinetic` | Big gradient words, 3D props, maps, glow transitions | Offers, education, ads, any language |
-| `neon` | Dark violet room, glowing blue type, glass panels, orbiting lights | Creators, AI, tech, business |
-| `glow` | Natural footage, lit yellow words in boxes, whip cuts | Places, food, events, vlogs, products |
-| `canvas` | A flat red or white world the camera travels through, with list bars | Tips, tools, features, step lists |
-| `studio` | Orange italic type on dim footage, white scenes with big numbers | Advice, lessons, numbered points |
-| `aqua` | Cool teal room, bold white captions, airy white scenes, garden and window sets | Courses, schools, services |
+| `kinetic` | Large gradient words, 3D props, maps, glow transitions | Offers, education, ads |
+| `neon` | Dark violet room, glowing blue type, glass panels, orbiting lights | Creators, tech, business |
+| `glow` | Natural footage, lit yellow words in boxes, whip cuts | Places, food, events, vlogs |
+| `canvas` | Flat red or white space with camera travel and list bars | Tips, tools, step lists |
+| `studio` | Orange italic type on dim footage, white scenes with big numbers | Advice, numbered lessons |
+| `aqua` | Cool teal room, white captions, airy white scenes | Courses, schools, services |
 
-Name a style when you ask, or let the skill choose from your footage and topic. [styles.md](skills/kinetic-reel-editor/references/styles.md) covers every option.
+You can name a style in your prompt, or pass `--style auto` and let the script pick based on the footage and topic. Details are in [styles.md](skills/kinetic-reel-editor/references/styles.md).
 
 ## What it does
 
-- **Captions on the voice.** Each word appears when it is spoken. Only the words worth remembering go big.
-- **Text behind the speaker.** The person is cut out of the shot so headlines can sit behind them.
-- **A picture for each idea.** 38 bundled 3D props, animated map routes, photo b-roll, list bars, glass panels, sound waves and more.
-- **Colour chosen for your video.** It reads the footage, topic or logo and picks an accent. Props, maps and transitions follow it.
-- **Sound included.** 61 modern effects, with the best one picked for each moment and style, and a music bed that dips under the voice. [Add your own sound pack](#use-your-own-sound-effects) with one command.
-- **It checks itself.** A review step scores pace and timing, and the renderer warns about covered faces and cut-off text.
-- **You stay in control.** The whole edit is one readable `plan.json` you or your agent can change.
+Captions follow the spoken audio word by word, keeping regular lines small and enlarging the few words that carry the sentence. If you have headroom above the speaker, the cutout pass lets headlines sit behind the head.
 
-Your video is processed on the machine where the skill runs. The scripts use the internet only to download packages, models and fonts.
+For visuals, it includes 38 bundled 3D props, animated map routes, b-roll photo scenes, list bars, glass panels, and waveform overlays. Colours adapt to the video, logo, or topic. Audio comes with 61 sound effects plus a music bed that ducks under the voice. Before final rendering, a review script checks pacing and warns if text overlaps a face or slips outside the frame. Everything lives in one editable `plan.json`.
 
-## Install
+Video processing stays on your computer. The scripts only go online during setup to grab Python packages, models, and fonts.
 
-### Claude Code
+## Setup
 
-```text
-/plugin marketplace add aminulzisan/kinetic-reel-editor
-/plugin install kinetic-reel-editor@kinetic-reel-editor
-```
+You need Python 3.9+, [FFmpeg](https://ffmpeg.org/download.html), roughly 1 GB of disk space, and an internet connection for the first run. On Windows, run shell scripts inside [Git Bash](https://git-scm.com/downloads/win).
 
-### Claude app
+### With an AI agent
 
-1. [Download the skill zip](https://github.com/aminulzisan/kinetic-reel-editor/releases/latest/download/kinetic-reel-editor-for-any-agent.zip).
-2. Upload it in Claude's Skills settings.
-3. Turn on code execution with network access.
+Point your agent at `skills/kinetic-reel-editor/AGENTS.md` and hand it a clip:
 
-### Codex, Gemini CLI, Cursor and other agents
-
-[Download the zip](https://github.com/aminulzisan/kinetic-reel-editor/releases/latest/download/kinetic-reel-editor-for-any-agent.zip), unzip it into your project and say:
-
-> Read AGENTS.md in the kinetic-reel-editor folder and edit my video.mp4
-
-### Requirements
-
-Python 3.9+, [FFmpeg](https://ffmpeg.org/download.html), about 1 GB of free space, and internet access for the first run. Works on Linux, macOS and Windows. On Windows, run the commands in [Git Bash](https://git-scm.com/downloads/win).
-
-## Use it
-
-Send your agent a video and say what you want, or just say "edit this":
-
-> Edit interview.mp4 into a reel in the neon style. It's in Bangla.
+> Read AGENTS.md in `skills/kinetic-reel-editor` and edit `video.mp4` into a Bangla reel in the neon style.
 
 ### Without an AI agent
 
 ```bash
-cd skills/kinetic-reel-editor        # or the unzipped folder
+cd skills/kinetic-reel-editor
 bash scripts/setup.sh
-python3 scripts/reel.py video.mp4 --lang en --style auto --render --out job
+python3 scripts/reel.py video.mp4 --lang bn --style auto --render --out job
 ```
 
-The result is `job/final.mp4`. For a better edit, leave out `--render`, fix misheard words, improve `job/plan.json`, then render it.
+The finished file lands at `job/final.mp4`. If you want more control, omit `--render`, fix any misheard Bangla words in `words.txt`, adjust `job/plan.json`, and run the render step afterward.
 
-### Useful options
+### Common flags
 
 | Option | What it does |
 | --- | --- |
 | `--lang bn` | Spoken language (`auto` guesses) |
-| `--style neon` | `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua`, or `auto` to let it choose |
-| `--logo logo.png` | Use your brand colour |
-| `--accent blue` | Pick the colour yourself |
-| `--photos folder` | Use your own photos as b-roll |
-| `--script script.txt` | Give the exact words |
-| `--srt captions.srt` | Use your captions instead of speech recognition |
-| `--tighten` | Cut dead air |
-| `--size 1920x1080` | Change the frame size (default is 1080x1920) |
+| `--style neon` | Choose `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua`, or `auto` |
+| `--logo logo.png` | Pull accent colours from your brand logo |
+| `--accent blue` | Set an accent colour manually |
+| `--photos folder` | Feed your own b-roll photos |
+| `--script script.txt` | Provide an exact transcript |
+| `--srt captions.srt` | Skip speech recognition and use an existing SRT |
+| `--tighten` | Trim pauses and dead air |
+| `--size 1920x1080` | Override the default 1080x1920 frame |
 
-### Use your own sound effects
+### Custom sound effects
 
 ```bash
 python3 scripts/sounds.py add path/to/folder
 ```
 
-The editor then picks from your sounds first and fills any gaps from the bundled ones. Name the files after what they are, such as `Soft Air Whoosh.mp3`. Your pack stays on your computer. Check that its licence allows your use.
+The editor prefers sounds from your folder and falls back to the bundled set when something is missing. Name files after what they sound like, such as `Soft Air Whoosh.mp3`.
 
-## How it works
+## Pipeline
 
 ```mermaid
 flowchart LR
@@ -160,43 +136,20 @@ flowchart LR
   B --> C[Pick style and colour]
   C --> D[Direct scenes in plan.json]
   D --> E[Review timing]
-  E --> F[Agent improves the plan]
+  E --> F[Adjust the plan]
   F --> G[Render MP4]
 ```
 
-| Read this | For |
+| File | Purpose |
 | --- | --- |
-| [SKILL.md](skills/kinetic-reel-editor/SKILL.md) | The workflow the agent follows |
-| [director.md](skills/kinetic-reel-editor/references/director.md) | How to make good editing choices |
-| [styles.md](skills/kinetic-reel-editor/references/styles.md) | The styles and their graphics |
-| [plan-format.md](skills/kinetic-reel-editor/references/plan-format.md) | Every scene, caption and element option |
-| [annotated-plan.json](skills/kinetic-reel-editor/examples/annotated-plan.json) | An example plan |
+| [SKILL.md](skills/kinetic-reel-editor/SKILL.md) | Step-by-step agent workflow |
+| [director.md](skills/kinetic-reel-editor/references/director.md) | Editing rhythm and scene choices |
+| [styles.md](skills/kinetic-reel-editor/references/styles.md) | Style rules and graphics |
+| [plan-format.md](skills/kinetic-reel-editor/references/plan-format.md) | Full reference for scenes, captions, and font presets |
+| [annotated-plan.json](skills/kinetic-reel-editor/examples/annotated-plan.json) | Sample edit plan |
 
-## Known issues
+## Notes
 
-- **Speech recognition makes mistakes.** Always check names, prices and numbers in `words.txt` before you render.
-
-## FAQ
-
-**Is it free?**
-Yes. It is open source under the MIT License. Your AI agent may have its own costs.
-
-**Which languages work?**
-Bangla and English fonts are bundled. Fonts for Hindi, Tamil, Telugu, Arabic, Chinese, Japanese, Korean, Thai, Cyrillic and more are downloaded when needed. Recognition quality depends on the language, and you can always supply a script or SRT file.
-
-**Can I use the videos commercially?**
-The bundled props, sounds and music are free to use in commercial videos. You need the rights to any footage, photos and music you add.
-
-**Does it work for YouTube Shorts, Instagram Reels and TikTok?**
-Yes. The default is vertical 1080x1920 at 30 fps. Other sizes work with `--size`.
-
-**How long does rendering take?**
-About 5 minutes per minute of video on two cores. It varies by machine.
-
-## Contributing
-
-New styles, props and fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) or [open an issue](https://github.com/aminulzisan/kinetic-reel-editor/issues). If this saves you an edit, a ⭐ helps other people find it.
-
-## Licence
-
-[MIT](LICENSE) for the skill's own code, props, sounds and music. Fonts, map code and downloaded models keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The person cut-out model is GPL-3.0 and is downloaded separately. The sample videos are not covered by the MIT License.
+- Speech recognition still makes mistakes on Bangla names, numbers, and prices. Review `words.txt` before rendering the final clip.
+- Rendering takes around 5 minutes per minute of video on a two-core CPU, though faster machines finish much quicker.
+- The default output is 1080x1920 at 30 fps for Reels, Shorts, and TikTok. Use `--size` for landscape or square cuts.
