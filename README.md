@@ -130,6 +130,19 @@ python3 scripts/sounds.py add path/to/folder
 
 The editor prefers sounds from your folder and falls back to the bundled set when something is missing. Name files after what they sound like, such as `Soft Air Whoosh.mp3`.
 
+### Text-to-speech (optional)
+
+If you only have a script and no recorded voice yet, generate a voiceover with `scripts/tts.py`. It defaults to free `edge-tts` (`bn-BD-PradeepNeural` or `bn-BD-NabanitaNeural`), and also supports ElevenLabs `eleven_v4` (`ELEVENLABS_API_KEY`) and Google `gemini-3.8-flash-tts` (`GEMINI_API_KEY` + `google-genai`).
+
+```bash
+python3 scripts/tts.py --file script.txt -o voice.wav --srt voice.srt
+python3 scripts/tts.py --file script.txt -o voice.wav --provider edge --voice bn-BD-NabanitaNeural
+python3 scripts/tts.py --file script.txt -o voice.wav --provider elevenlabs --voice YOUR_VOICE_ID
+python3 scripts/tts.py --file script.txt -o voice.wav --provider google
+```
+
+Drop the generated file into `plan.json` as `"voiceover": "voice.wav"` (and pass `voice.srt` to `--srt` if you want subtitles without re-transcribing).
+
 ## Pipeline
 
 ```mermaid
