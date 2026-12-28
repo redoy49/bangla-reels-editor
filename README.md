@@ -92,11 +92,35 @@ cd skills/bangla-reels-editor
 bash scripts/setup.sh
 ```
 
+On Windows PowerShell, use `python` instead of `python3` in the commands below (run `setup.sh` in Git Bash).
+
+### Optional API keys (ElevenLabs and Google Gemini)
+
+You only need these when switching away from the free local defaults (`faster-whisper` and `edge-tts`).
+
+Bash / macOS / Linux:
+
+```bash
+export ELEVENLABS_API_KEY="your_elevenlabs_key"
+export ELEVENLABS_VOICE_ID="your_voice_id"   # optional, for TTS
+export GEMINI_API_KEY="your_gemini_key"
+```
+
+Windows PowerShell:
+
+```powershell
+$env:ELEVENLABS_API_KEY="your_elevenlabs_key"
+$env:ELEVENLABS_VOICE_ID="your_voice_id"     # optional, for TTS
+$env:GEMINI_API_KEY="your_gemini_key"
+```
+
 ### Edit a talking video
 
 ```bash
-python3 scripts/reel.py video.mp4 --lang bn --style auto --render --out job
+python3 scripts/reel.py video.mp4 --lang bn --style auto --out job
 ```
+
+Leave out `--render` to inspect `job/words.txt` and `job/sheet.jpg` first, then run `python3 scripts/render.py job/plan.json job/final.mp4` once the transcript and scenes look right (or pass `--render` to go straight to MP4).
 
 ### Faceless mode (script to reel, no camera needed)
 
@@ -121,14 +145,15 @@ python3 scripts/reel.py --voiceover voice.wav --srt voice.srt --render --out job
 | `--tighten` | Trim pauses and dead air |
 | `--size 1920x1080` | Override the default 1080x1920 frame |
 
-### Standalone TTS and object cutout
+### Standalone TTS, custom SFX, and object cutout
 
 ```bash
 python3 scripts/tts.py --file script.txt -o voice.wav --srt voice.srt
+python3 scripts/sounds.py add path/to/sfx-folder
 python3 scripts/cutout.py product.jpg product.png --model birefnet
 ```
 
-`cutout.py` defaults to `birefnet` for sharper edges and also keeps `--model isnet` for lighter CPU runs.
+`sounds.py add` registers your own sound effect folder so the editor picks from it first and fills gaps from the bundled library. `cutout.py` defaults to `birefnet` for sharper edges and keeps `--model isnet` for lighter CPU runs.
 
 ## Built-in toolbox
 
@@ -153,6 +178,7 @@ python3 scripts/cutout.py product.jpg product.png --model birefnet
 
 ## Notes
 
+- On a CPU-only machine, use `--whisper-model small` for faster transcription and `cutout.py --model isnet` for lighter background removal.
 - Speech recognition still makes mistakes on Bangla names, numbers, and prices. Review `words.txt` before rendering the final clip.
 - Rendering takes around 5 minutes per minute of video on a two-core CPU.
 - Default output is 1080x1920 at 30 fps. Pass `--size` for landscape or square cuts.
