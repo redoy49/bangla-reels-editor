@@ -49,6 +49,14 @@ def review_style():
     for x, y in zip(ev, ev[1:]):
         if y - x > 2.6: tip.append(f"nothing new on screen from {x:.1f}s to {y:.1f}s")
     if ev and ev[0] > 1.1: bad.append(f"nothing on screen until {ev[0]:.1f}s: the hook needs words or objects in the first second")
+    talk_start = None
+    for s in S:
+        plain_talk = s["type"] == "talk" and not s.get("elements")
+        if plain_talk:
+            talk_start = s["start"] if talk_start is None else talk_start
+            if s["end"] - talk_start > 6.0: tip.append(f"pacing guardrail: talk-only stretch {talk_start:.1f}-{s['end']:.1f}s (>6s) with no card/prop/graphic change")
+        else:
+            talk_start = None
     for x, y, z in zip(use, use[1:], use[2:]):
         if x == y == z: tip.append(f"'{x}' three scenes in a row: change one"); break
     sp = sum(s["end"] - s["start"] for s in S if s["type"] == "talk") / end
@@ -85,7 +93,15 @@ if a.analysis:
                     elif o > .35: tip.append(f"scene {i}: '{w}' appears {o:.2f}s before it is spoken")
     talk0 = min((x["s"] for x in W), default=0); first = min([t for w, t in words((S[0].get("captions") or [{}])[0].get("hero"), 9)] or [9])
     if first > max(1.0, talk0 + 1.0): bad.append(f"no headline until {first:.1f}s: the hook needs a big word in the first second")
-T = [s.get("transition", "orb") for s in S[:-1]]
+T = [s.get("transition", "leak") for s in S[:-1]]
+talk_start = None
+for s in S:
+    plain_talk = s["type"] == "talk" and not s.get("elements")
+    if plain_talk:
+        talk_start = s["start"] if talk_start is None else talk_start
+        if s["end"] - talk_start > 6.0: tip.append(f"pacing guardrail: talk-only stretch {talk_start:.1f}-{s['end']:.1f}s (>6s) with no card/prop/scene change")
+    else:
+        talk_start = None
 for i in range(len(T) - 3):
     if len(set(T[i:i + 4])) == 1: bad.append(f"transition '{T[i]}' used four times in a row from scene {i}"); break
 sp = sum(s["end"] - s["start"] for s in S if s["type"] == "talk") / end

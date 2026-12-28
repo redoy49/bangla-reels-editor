@@ -9,8 +9,8 @@ from common import *
 from lexicon import *
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent"); ap.add_argument("--style", default="kinetic", choices=["auto", "kinetic", "neon", "glow", "canvas", "studio", "aqua"]); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
-A = json.load(open(a.analysis, encoding="utf-8")); T = json.load(open(a.clips, encoding="utf-8")) if a.clips else None
+ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent"); ap.add_argument("--style", default="kinetic", choices=["auto", "kinetic", "neon", "glow", "canvas", "studio", "aqua"]); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--digits", default="auto", choices=["auto", "bn", "en"]); ap.add_argument("--voiceover", help="audio file for faceless mode (no source video)"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
+A = json.load(open(a.analysis, encoding="utf-8")); T = json.load(open(a.clips, encoding="utf-8")) if a.clips else None; faceless = bool(a.voiceover) or not A.get("width")
 W = [w for w in (T or A)["words"] if w["w"].strip()]; W or die("no words in the analysis: the clip has no speech, so write the plan by hand"); dur = (T or A)["duration"]; cuts = (T or A).get("cuts", []); OW, OH = map(int, a.size.split("x")); base = os.path.dirname(os.path.abspath(a.out)); home = a.home or HOME.get(A.get("lang"))
 def fix(W, rules):
     for r in filter(None, (x.strip() for x in re.split(r"[;\n]", rules))):
@@ -22,6 +22,12 @@ def fix(W, rules):
         hit or log(f"note: --fix '{' '.join(x)}' was not found in the transcript")
     return W
 W = digits(fix([{**w, "w": nfc(w["w"])} for w in W], nfc(open(a.fix, encoding="utf-8").read() if os.path.isfile(a.fix) else a.fix)))
+_dig = ("bn" if A.get("lang") == "bn" else "en") if a.digits == "auto" else a.digits
+_en_digit_map = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+if _dig == "bn":
+    W = [{**w, "w": bn_digits(w["w"])} for w in W]
+else:
+    W = [{**w, "w": w["w"].translate(_en_digit_map)} for w in W]
 clean = lambda w: w.strip(" ,.;:।!\"'“”()[]…"); show = lambda ws: " ".join(clean(w["w"]) for w in ws)
 freq = Counter(re.sub(r"\W+", "", w["w"].lower()) for w in W); rnd = lambda x: round(x * 30) / 30
 
@@ -44,8 +50,10 @@ while i < len(P):  # nothing shorter than 0.8 s stands alone
 
 style = a.style; import style_direct
 if style == "auto":
-    import palette; B_, S_, L_ = palette.sample(A["video"], 6); import numpy as np
-    style, sw, sc_ = style_direct.choose_style({"brightness": L_, "colourfulness": float(B_[:, 1].mean())}, None, show(W), dur, sum(bool(rx.search(show(W))) for _, rx in PROPS)); print(f"style: {style} because of " + ", ".join(sw) + ". Scores: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(sc_.items(), key=lambda x: -x[1])) + "\n")
+    if faceless: style = "kinetic"; print("style: kinetic (faceless mode)\n")
+    else:
+        import palette; B_, S_, L_ = palette.sample(A["video"], 6); import numpy as np
+        style, sw, sc_ = style_direct.choose_style({"brightness": L_, "colourfulness": float(B_[:, 1].mean())}, None, show(W), dur, sum(bool(rx.search(show(W))) for _, rx in PROPS)); print(f"style: {style} because of " + ", ".join(sw) + ". Scores: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(sc_.items(), key=lambda x: -x[1])) + "\n")
 if style != "kinetic":  # these styles show whole sentences, so join pieces of one sentence back together
     if sum(w["w"][-1:] in ".?!।," for w in W) > len(W) / 16:  # the transcript has punctuation: follow it
         Q = [[]]
@@ -152,8 +160,12 @@ a.accent = a.accent or ("auto" if style == "kinetic" else "signature")
 k = 0
 while k < N and style == "kinetic":
     f = F[k]; s0, s1 = bounds[k], bounds[k + 1]; d = s1 - s0; last = k == N - 1
-    if k == 0: talk(f, k, "hook: the speaker first, biggest word behind the head"); k += 1; continue
-    if last and not (f["cta"] and photos): talk(f, k, "close on the speaker" + (", freeze the last frame" if fade else "")); k += 1; continue
+    if k == 0:
+        if faceless: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "faceless hook: big headline")); gr += 1; k += 1; continue
+        talk(f, k, "hook: the speaker first, biggest word behind the head"); k += 1; continue
+    if last and not (f["cta"] and photos):
+        if faceless: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "faceless closing line")); k += 1; continue
+        talk(f, k, "close on the speaker" + (", freeze the last frame" if fade else "")); k += 1; continue
     seen = sum(x["end"] - x["start"] for x in S if x["type"] == "talk"); force = gr >= 2 or (gr >= 1 and seen < .44 * s0 and not re.search(r"20[2-9]\d|২০[২-৯][০-৯]", f["txt"]))
     if f["cta"] and photos and not force: sc = {"type": "cta", "start": s0, "end": s1, "post": {"name": a.topic.title()[:22] or "Your Page", "image": photos[-1]}, "captions": [cap(f, .72, k)]}; S.append(sc); log_.append((sc, "call to action")); gr += 1; k += 1; continue
     if f["country"] and home and d > 1.3 and not force: sc = {"type": "map", "start": s0, "end": s1, "from": home, "to": f["country"], "captions": [cap(f, .72, k)]}; S.append(sc); log_.append((sc, f"a place: {f['country']}")); gr += 1; k += 1; continue
@@ -182,6 +194,7 @@ while k < N and style == "kinetic":
             S.append(sc); log_.append((sc, f"'{show(f['hero'])}' reads as {p}" + (", turns to dust on the negative" if it.get("exit") else ""))); gr += 1; k += 1; continue
     if photos and not force and (k % 3 == 1) and d > 1.2: ph = photos[used["photo"] % len(photos)]; used["photo"] += 1; sc = {"type": "photo", "start": s0, "end": s1, "src": ph, "fx": "rain" if f["neg"] else "dust", "captions": [cap(f, .16, k)]}; S.append(sc); log_.append((sc, "b-roll photo: check it fits the words")); gr += 1; k += 1; continue
     if S[-1]["type"] == "talk" and len(S) > 1 and S[-2]["type"] == "talk" and d > .95 and not force and not f["weak"]: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "text only: breaks up a run of speaker shots")); gr += 1; k += 1; continue
+    if faceless: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "faceless kinetic scene")); gr += 1; k += 1; continue
     talk(f, k, "back to the speaker"); k += 1
 
 # ---------- 4. transitions ----------
@@ -190,8 +203,8 @@ for i, s in enumerate(S[:-1] if style == "kinetic" else []):
     n = S[i + 1]; g = lambda x: x["type"] != "talk"; ls += 1
     if n["type"] == "cta" or (g(n) and ls >= 6 and i > 2): t = "slide"; ls = 0
     elif not g(s) and not g(n): t = "cut" if any(abs(c - s["end"]) < .05 for c in cuts) else "zoom"
-    elif g(s) and g(n): t = "zoom" if i % 2 else "orb"
-    elif g(n): t = "orb"
+    elif g(s) and g(n): t = "zoom" if i % 2 else "leak"
+    elif g(n): t = "leak"
     else: t = "leak"
     if n["end"] - n["start"] < 1.1 and t == "orb": t = "leak"
     late = max([w[1] for c in s.get("captions", []) for w in (c["hero"]["words"])] + [w[1] for x in s.get("items", []) if x.get("label") for w in x["label"]["words"]] + [0])
@@ -204,7 +217,9 @@ if fade: S[-1]["freezeAt"] = round(fade - .06, 2)
 
 # ---------- 5. framing ----------
 C = []; vid = (T or {}).get("clips") or [[0, min(dur, end)]]
-if T: crop = {"cx": (subj(0) or {}).get("cx", .5)}; clips = vid
+if faceless:
+    clips = []; crop = None
+elif T: crop = {"cx": (subj(0) or {}).get("cx", .5)}; clips = vid
 else:
     E = sorted({0.0, rnd(min(dur, end)), *[rnd(s["start"]) for s in S if s["start"] < end], *[rnd(c) for c in cuts if c < end]}); clips = []; crop = None
     for x, y in zip(E, E[1:]):
@@ -217,8 +232,14 @@ for s in S: s.pop("_fit", None)
 turn = next((f["ws"][0]["s"] for f in F if f["ws"][0]["s"] > dur * .42 and TURN.search(f["txt"])), dur * .55)
 theme = {"accent": a.accent}; a.mode and theme.update(mode=a.mode)
 if a.accent == "auto":
-    import palette; r = palette.choose(A["video"], show(W), a.topic, None, a.logo); theme = {"accent": r["accent"], "mode": a.mode or r["mode"], "why": r["why"]}; print(f"colour: {r['accent']} because it " + ", ".join(r["why"]) + (". Runners-up: " + ", ".join(x["accent"] for x in r["ranked"][1:3]) if r["ranked"] else "") + "\n")
-Z = {"source": os.path.relpath(A["video"], base), **({"style": style} if style != "kinetic" else {}), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
+    if faceless: theme = {"accent": "blue", "mode": a.mode or "dark", "why": ["faceless mode default"]}; print("colour: blue (faceless mode default)\n")
+    else:
+        import palette; r = palette.choose(A["video"], show(W), a.topic, None, a.logo); theme = {"accent": r["accent"], "mode": a.mode or r["mode"], "why": r["why"]}; print(f"colour: {r['accent']} because it " + ", ".join(r["why"]) + (". Runners-up: " + ", ".join(x["accent"] for x in r["ranked"][1:3]) if r["ranked"] else "") + "\n")
+if faceless:
+    vo = a.voiceover or A["video"]
+    Z = {"voiceover": os.path.relpath(vo, base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
+else:
+    Z = {"source": os.path.relpath(A["video"], base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
 if crop: Z["crop"] = crop
 json.dump(Z, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for s, w in log_: h = (s.get("captions") or [{}])[0].get("hero") or s.get("title") or s.get("box") or s.get("big") or s.get("name") or s.get("top") or s; print(f"{s['start']:6.2f}-{s['end']:5.2f} {s['type']:<9} {(' '.join(x[0] for x in h.get('words', [])) or '-')[:22]:<22} {h.get('anim',''):<8} -> {s.get('transition','end'):<6} {w}")
