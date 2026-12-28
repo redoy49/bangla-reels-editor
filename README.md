@@ -14,7 +14,7 @@
   <img alt="Bangla + English" src="https://img.shields.io/badge/language-Bangla%20%2B%20English-1f6feb">
 </p>
 
-This repo is built for turning raw talking clips into 9:16 Reels, Shorts, and TikToks with proper Bangla typography. It handles transcription, word-level timing, cutouts for text behind the speaker, 3D props, animated maps, transitions, sound effects, and background music. Everything renders locally with Python, Playwright (Chromium), FFmpeg, OpenCV, and Sherpa-ONNX.
+This repo is built for turning raw talking clips into 9:16 Reels, Shorts, and TikToks with proper Bangla typography. It handles transcription, word-level timing, cutouts for text behind the speaker, 3D props, animated maps, transitions, sound effects, and background music. Everything renders locally with Python, Playwright (Chromium), FFmpeg, OpenCV, and faster-whisper (`turbo` by default, with optional ElevenLabs Scribe v3 or Google Gemini Transcribe 1).
 
 ## Bangla fonts included
 
@@ -111,6 +111,8 @@ The finished file lands at `job/final.mp4`. If you want more control, omit `--re
 | Option | What it does |
 | --- | --- |
 | `--lang bn` | Spoken language (`auto` guesses) |
+| `--stt faster-whisper` | Speech-to-text engine: `faster-whisper` (default, offline), `elevenlabs` (`scribe_v3`, needs `ELEVENLABS_API_KEY`), or `google` (`gemini-transcribe-1`, needs `GEMINI_API_KEY` + `google-genai`) |
+| `--whisper-model turbo` | Model for `faster-whisper`: `turbo` (default = `large-v3-turbo`), `large-v3`, `medium`, `small`, `base`, or `tiny` |
 | `--style neon` | Choose `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua`, or `auto` |
 | `--logo logo.png` | Pull accent colours from your brand logo |
 | `--accent blue` | Set an accent colour manually |

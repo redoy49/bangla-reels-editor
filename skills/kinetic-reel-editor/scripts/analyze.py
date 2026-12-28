@@ -1,105 +1,129 @@
 #!/usr/bin/env python3
-"""analyze.py video.mp4 --lang bn [--out work/]
+"""analyze.py video.mp4 --lang bn [--stt faster-whisper|elevenlabs|google] [--whisper-model turbo] [--out work/]
 Transcribes with word times, finds cuts, pauses and where the speaker's head is, and makes a contact sheet.
 Writes <out>/analysis.json, <out>/words.txt and <out>/sheet.jpg. Read words.txt first.
-  --lang   auto (guess), or bn en hi ar es fr de it pt ru zh ja ko id vi th ... (ISO code of the speech)
-  --srt    captions.srt   use existing subtitles instead of speech recognition
-  --script file.txt   the exact script: fixes spelling, keeps the measured times"""
+  --lang           auto (guess), or bn / en (ISO code of the speech)
+  --stt            faster-whisper (default, offline), elevenlabs (Scribe v3 API), or google (Gemini Transcribe 1 API)
+  --whisper-model  turbo (default = large-v3-turbo), large-v3, medium, small, base, tiny
+  --srt            captions.srt   use existing subtitles instead of speech recognition
+  --script         file.txt       the exact script: fixes spelling, keeps the measured times"""
 import argparse, difflib, json, os, re, sys
 import numpy as np, cv2
 from common import *
 
-STREAM = {"bn": "sherpa-onnx-streaming-zipformer-bn-vosk-2026-02-09", "en": "sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06"}
-SENSE = {"zh", "ja", "ko", "yue"}
-PARA = set("bg hr cs da nl et fi fr de el hu it lv lt mt pl pt ro sk sl es sv ru uk".split())
+ELEVEN_LANG = {"bn": "ben", "en": "eng"}
 
-def pick(d, *names):
-    fs = [os.path.join(r, f) for r, _, fl in os.walk(d) for f in fl if f.endswith(".onnx") and "test" not in r]
-    for n in names:
-        m = [f for f in fs if re.search(n, os.path.basename(f))]
-        if m: return sorted(m, key=lambda f: ("int8" not in f, len(f)))[0]
-    die(f"model file {names} not found in {d}")
+def _parse_offset(val):
+    if val is None: return 0.0
+    if isinstance(val, (int, float)): return float(val)
+    s = str(val).strip()
+    if s.endswith("s"):
+        try: return float(s[:-1])
+        except ValueError: pass
+    try: return float(s)
+    except ValueError: return 0.0
 
-def transcribe(wav, lang):
-    import soundfile as sf
-    return recognise(*sf.read(wav, dtype="float32"), lang)
-def recognise(a, sr, lang):
-    import sherpa_onnx
-    T = os.cpu_count() or 2
-    def words(tokens, times, shift, off=0):
-        out = []
-        for t, s in zip(tokens, times):
-            new = t[:1] in (" ", "\u2581") or not out or lang in ("zh", "ja", "yue"); x = t.strip().strip("\u2581")
-            if new and not x: out.append(["", None, None]); continue
-            if re.fullmatch(r"<\|.*\|>", x): continue
-            if new and not re.fullmatch(r"[\W_]+", x) : out.append(["", None, None])
-            if out[-1][1] is None: out[-1][1] = s + off - shift
-            out[-1][0] += x; out[-1][2] = s + off - shift + .18
-        return [{"w": w, "s": round(max(0, s), 2), "e": round(e, 2)} for w, s, e in out if w and s is not None]
-    if lang in STREAM:
-        d = fetch_model(STREAM[lang]); r = sherpa_onnx.OnlineRecognizer.from_transducer(tokens=pick_txt(d), encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), joiner=pick(d, "joiner"), num_threads=T, decoding_method="modified_beam_search")
-        out = []
-        for off, seg in chunks(a, sr, 60):
-            st = r.create_stream(); st.accept_waveform(sr, np.concatenate([seg, np.zeros(sr, np.float32)])); st.input_finished()
-            while r.is_ready(st): r.decode_stream(st)
-            out += words(r.tokens(st), r.timestamps(st), .15, off)  # streaming models report ~150 ms late
-        return second_opinion(a, sr, out, lang)
-    if lang in SENSE:
-        d = fetch_model("sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"); r = sherpa_onnx.OfflineRecognizer.from_sense_voice(model=pick(d, "model"), tokens=pick_txt(d), num_threads=T, language=lang, use_itn=False); sh = .05
-    elif lang in PARA:
-        d = fetch_model("sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"); r = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), joiner=pick(d, "joiner"), tokens=pick_txt(d), num_threads=T, model_type="nemo_transducer"); sh = .04
-    else:
-        d = fetch_model("sherpa-onnx-whisper-small"); r = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), tokens=pick_txt(d), language=lang.split("-")[0], num_threads=T, enable_token_timestamps=True); sh = .05
+def transcribe_faster_whisper(wav, lang, model_name="turbo"):
+    from faster_whisper import WhisperModel
+    device, compute = "cpu", "int8"
+    try:
+        import ctranslate2
+        if ctranslate2.get_cuda_device_count() > 0:
+            device, compute = "cuda", "float16"
+    except Exception:
+        pass
+    log(f"transcribing with faster-whisper ({model_name}, {device}, {compute})...")
+    model = WhisperModel(model_name, device=device, compute_type=compute)
+    kw = dict(word_timestamps=True, vad_filter=True, beam_size=5)
+    if lang and lang != "auto": kw["language"] = lang.split("-")[0]
+    segs, info = model.transcribe(wav, **kw)
     out = []
-    for off, seg in chunks(a, sr, 25):
-        st = r.create_stream(); st.accept_waveform(sr, seg); r.decode_stream(st); res = st.result
-        if len(res.timestamps) != len(res.tokens): log("warning: this model gave no word times for one part; times there are spread evenly")
-        ts = res.timestamps if len(res.timestamps) == len(res.tokens) else list(np.linspace(0, len(seg) / sr, len(res.tokens) + 1)[:-1])
-        out += words(res.tokens, ts, sh, off)
-    return out
+    for seg in segs:
+        for w in (seg.words or []):
+            txt = (w.word or "").strip()
+            if not txt: continue
+            s = max(0.0, float(w.start))
+            e = max(s + 0.04, float(w.end))
+            out.append({"w": txt, "s": round(s, 2), "e": round(e, 2)})
+    detected = getattr(info, "language", None) or (lang if lang != "auto" else "en")
+    log(f"faster-whisper detected language: {detected} ({len(out)} words)")
+    return out, detected
 
-def second_opinion(a, sr, W, lang):
-    """a fast model can drop a quiet word, most often the very last one. Ask a second model about the ending
-    and about any speech that has no word on it."""
-    if not W: return W
-    h = int(.05 * sr); e = np.sqrt(np.array([(a[i:i + h] ** 2).mean() for i in range(0, len(a) - h, h)]) + 1e-12); loud = e > np.percentile(e, 85) * .16; miss = []; run_ = 0; end = (np.where(loud)[0].max() + 1) * .05
-    for i, v in enumerate(np.r_[loud, False]):
-        t = i * .05
-        if v and not any(w["s"] - .15 <= t <= w["e"] + .15 for w in W): run_ += 1
-        else:
-            if run_ >= 6: miss.append((t - run_ * .05, t))
-            run_ = 0
-    for x, y in miss: log(f"note: speech at {x:.1f}-{y:.1f}s has no word in the transcript, listen to it")
-    if lang != "en": return W
-    import sherpa_onnx; norm = lambda w: re.sub(r"\W+", "", w.lower())
-    try: d = fetch_model("sherpa-onnx-whisper-tiny")
-    except Unavailable: return W
-    r = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=pick(d, "encoder"), decoder=pick(d, "decoder"), tokens=pick_txt(d), language="en", num_threads=2); st = r.create_stream(); st.accept_waveform(sr, a[int(max(0, end - 4.5) * sr):]); r.decode_stream(st); T2 = st.result.text.split(); last = norm(W[-1]["w"]); k = [i for i, w in enumerate(T2) if norm(w) == last]
-    if k and 0 < len(T2) - 1 - k[-1] <= 3 and end - W[-1]["s"] > .3:
-        new = T2[k[-1] + 1:]; x = W[-1]["s"]; ln = [max(2, len(norm(w))) for w in [W[-1]["w"]] + new]; b = x + np.cumsum(ln) / sum(ln) * (end - x); W[-1]["e"] = round(float(b[0]), 2)
-        for w, p, q in zip(new, b, b[1:]): W.append({"w": w, "s": round(float(p), 2), "e": round(float(q), 2)})
-        log(f"second model added the ending: '{' '.join(new)}'")
-    return W
+def transcribe_elevenlabs(wav, lang):
+    import urllib.error, urllib.request, uuid
+    api_key = os.getenv("ELEVENLABS_API_KEY")
+    if not api_key: die("ELEVENLABS_API_KEY is not set")
+    model_id = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v3")
+    log(f"transcribing with ElevenLabs ({model_id})...")
+    boundary = "----kre" + uuid.uuid4().hex
+    fields = {"model_id": model_id, "timestamps_granularity": "word"}
+    lc = ELEVEN_LANG.get((lang or "").split("-")[0].lower())
+    if lc: fields["language_code"] = lc
+    parts = []
+    for k, v in fields.items():
+        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8"))
+    with open(wav, "rb") as f: data = f.read()
+    parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{os.path.basename(wav)}\"\r\nContent-Type: audio/wav\r\n\r\n".encode("utf-8") + data + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+    req = urllib.request.Request(
+        "https://api.elevenlabs.io/v1/speech-to-text",
+        data=b"".join(parts),
+        headers={"xi-api-key": api_key, "Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        die(f"ElevenLabs STT failed ({e.code}): {e.read().decode('utf-8', 'replace')}")
+    out = []
+    for w in res.get("words", []):
+        if w.get("type") and w["type"] != "word": continue
+        txt = (w.get("text") or "").strip()
+        if not txt: continue
+        s = max(0.0, float(w.get("start", 0.0)))
+        e = max(s + 0.04, float(w.get("end", s + 0.1)))
+        out.append({"w": txt, "s": round(s, 2), "e": round(e, 2)})
+    detected = (res.get("language_code") or lang or "en")
+    if detected == "ben": detected = "bn"
+    elif detected == "eng": detected = "en"
+    log(f"ElevenLabs detected language: {detected} ({len(out)} words)")
+    return out, detected
 
-def detect_lang(wav):
-    """spoken-language guess from the middle of the clip. Mixed speech can fool it: always read the transcript"""
-    import sherpa_onnx, soundfile as sf
-    d = fetch_model("sherpa-onnx-whisper-tiny"); L = sherpa_onnx.SpokenLanguageIdentification(sherpa_onnx.SpokenLanguageIdentificationConfig(whisper=sherpa_onnx.SpokenLanguageIdentificationWhisperConfig(encoder=pick(d, "encoder"), decoder=pick(d, "decoder")), num_threads=2)); a, sr = sf.read(wav, dtype="float32"); V = {}
-    for q in (.05, .3, .55, .8):
-        x = a[int(q * len(a)):][:12 * sr]
-        if len(x) > 2 * sr: s = L.create_stream(); s.accept_waveform(sr, x); l = L.compute(s); V[l] = V.get(l, 0) + 1
-    log("language votes:", V); return max(V, key=V.get) if V else "en"
+def transcribe_google(wav, lang):
+    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    if not api_key: die("GEMINI_API_KEY is not set")
+    model_id = os.getenv("GEMINI_STT_MODEL", "gemini-transcribe-1")
+    try:
+        from google import genai
+        from google.genai import types
+    except ImportError:
+        die("google-genai is missing. Install it: pip install google-genai")
+    log(f"transcribing with Google ({model_id})...")
+    client = genai.Client(api_key=api_key)
+    with open(wav, "rb") as f: data = f.read()
+    clip = types.Part.from_bytes(data=data, mime_type="audio/wav")
+    cfg = types.GenerateContentConfig(
+        audio_transcription_config=types.AudioTranscriptionConfig(word_timestamp=True)
+    )
+    res = client.models.generate_content(model=model_id, contents=[clip], config=cfg)
+    out = []
+    for part in (res.parts or []):
+        at = getattr(part, "audio_transcription", None)
+        for entry in (getattr(at, "words", None) or []):
+            txt = (getattr(entry, "word", "") or "").strip()
+            if not txt: continue
+            s = max(0.0, _parse_offset(getattr(entry, "start_offset", 0.0)))
+            e = max(s + 0.04, _parse_offset(getattr(entry, "end_offset", s + 0.1)))
+            out.append({"w": txt, "s": round(s, 2), "e": round(e, 2)})
+    detected = lang if lang and lang != "auto" else ("bn" if any(re.search(r"[\u0980-\u09ff]", w["w"]) for w in out) else "en")
+    log(f"Google ({model_id}) returned {len(out)} words (lang: {detected})")
+    return out, detected
 
-def pick_txt(d): return next(os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith("tokens.txt"))
-
-def chunks(a, sr, maxs):
-    """split at the quietest point so no word is cut"""
-    i = 0
-    while i < len(a):
-        j = min(len(a), i + int(maxs * sr))
-        if j < len(a):
-            w = a[j - 6 * sr:j]; e = np.convolve(w ** 2, np.ones(sr // 5) / (sr // 5), "same"); j = j - 6 * sr + int(e[sr // 5:-sr // 5].argmin()) + sr // 5
-        yield i / sr, a[i:j]; i = j
+def transcribe(wav, lang, stt="faster-whisper", whisper_model="turbo"):
+    if stt == "elevenlabs": return transcribe_elevenlabs(wav, lang)
+    if stt == "google": return transcribe_google(wav, lang)
+    return transcribe_faster_whisper(wav, lang, whisper_model)
 
 def silences(wav, thr=None, mind=.35):
     import soundfile as sf
@@ -180,11 +204,17 @@ def subjects(keep, info, cuts):
     return out
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("video"); p.add_argument("--lang", default="auto"); p.add_argument("--out", default="work"); p.add_argument("--script"); p.add_argument("--srt"); a = p.parse_args()
-    os.makedirs(a.out, exist_ok=True); info = probe(a.video); r = {"video": os.path.abspath(a.video), **info, "lang": a.lang}
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("video"); p.add_argument("--lang", default="auto"); p.add_argument("--stt", default="faster-whisper", choices=["faster-whisper", "elevenlabs", "google"]); p.add_argument("--whisper-model", default="turbo"); p.add_argument("--out", default="work"); p.add_argument("--script"); p.add_argument("--srt"); a = p.parse_args()
+    os.makedirs(a.out, exist_ok=True); info = probe(a.video); r = {"video": os.path.abspath(a.video), **info, "lang": a.lang, "stt": "srt" if a.srt else a.stt}
     if info.get("width"): r["cuts"], keep, r["damage"] = cuts_and_sheet(a.video, info, a.out); r["subjects"] = subjects(keep, info, r["cuts"])
     if info["audio"]:
-        w = f"{a.out}/asr.wav"; run(["ffmpeg", "-v", "error", "-y", "-i", a.video, "-vn", "-ac", 1, "-ar", 16000, "-af", "highpass=f=80,loudnorm=I=-18", w]); r["silences"] = silences(w); a.lang = r["lang"] = (("bn" if re.search("[\u0980-\u09ff]", open(a.srt, encoding="utf-8-sig").read()) else "en") if a.srt else detect_lang(w)) if a.lang == "auto" else a.lang; r["words"] = read_srt(a.srt) if a.srt else transcribe(w, a.lang)
+        w = f"{a.out}/asr.wav"; run(["ffmpeg", "-v", "error", "-y", "-i", a.video, "-vn", "-ac", 1, "-ar", 16000, "-af", "highpass=f=80,loudnorm=I=-18", w]); r["silences"] = silences(w)
+        if a.srt:
+            r["words"] = read_srt(a.srt)
+            if a.lang == "auto": a.lang = r["lang"] = "bn" if re.search(r"[\u0980-\u09ff]", open(a.srt, encoding="utf-8-sig").read()) else "en"
+        else:
+            r["words"], det = transcribe(w, a.lang, a.stt, a.whisper_model)
+            if a.lang == "auto": a.lang = r["lang"] = det
         if a.script: r["words"] = align_script(r["words"], open(a.script, encoding="utf-8").read())
         with open(f"{a.out}/words.txt", "w", encoding="utf-8") as f:
             line = []

@@ -54,15 +54,6 @@ def fetch(url, name=None, optional=False):
         die(f"could not download {url}\n{r.stderr.strip()}\nIf this machine blocks the site, download the file elsewhere and save it as {p}")
     os.replace(p + ".part", p); return p
 
-def fetch_model(tar_name):
-    d = os.path.join(CACHE, "asr", tar_name)
-    if not os.path.isdir(d):
-        t = fetch(f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{tar_name}.tar.bz2")
-        os.makedirs(d + ".tmp", exist_ok=True)
-        run(["tar", "xjf", os.path.basename(t), "-C", f"asr/{tar_name}.tmp", "--strip-components=1"], cwd=CACHE)  # relative paths: GNU tar reads "C:" as a host name
-        os.replace(d + ".tmp", d); os.remove(t)
-    return d
-
 def probe(path):
     if not os.path.exists(path): die(f"file not found: {path}")
     j = json.loads(run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", path]))
