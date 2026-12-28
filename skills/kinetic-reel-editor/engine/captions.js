@@ -5,6 +5,7 @@ const SEG=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter(undefined
 function graphemes(s){const a=SEG?[...SEG.segment(s)].map(x=>x.segment):[...s],o=[];
   for(const g of a){const p=o[o.length-1];if(p&&/[\u09cd\u094d\u0a4d\u0acd\u0b4d\u0bcd\u0c4d\u0ccd\u0d4d]\u200d?$/.test(p))o[o.length-1]+=g;else o.push(g)}return o}
 const joined=s=>/[\u0600-\u06ff\u0750-\u077f\ufb50-\ufeff]/.test(s); // Arabic-script letters must stay connected
+const noSplit=s=>joined(s)||/[\u0980-\u09ff]/.test(s); // keep Bangla conjuncts & Arabic letters whole (never split half-glyphs)
 function normWords(part,def,gap){ // -> [[word,time],...]
   if(part.words)return part.words.map((w,i)=>Array.isArray(w)?w:[w,(part.at??def)+i*gap]);
   return String(part.text).split(/\s+/).filter(Boolean).map((w,i)=>[w,(part.at??def)+i*gap])}
@@ -17,7 +18,7 @@ function counter(txt,ink,word){const base=[0x30,0x966,0x9e6].find(b=>[...txt].so
   const fmt=v=>{let x=v.toFixed(dec);if(sep)x=x.replace(/\B(?=(\d{3})+(?!\d))/g,',');return raw.slice(0,pre).join('')+[...x].map(ch=>/\d/.test(ch)?String.fromCharCode(base+ +ch):ch).join('')+raw.slice(lst+1).join('')};
   UPD.push({layout(){word.style.width=word.offsetWidth+'px';word.style.textAlign='center'}});return p=>{const x=p>=1?txt:fmt(num*p);if(ink._x!==x){ink._x=x;ink.textContent=x}}}
 function caption(sc,c,dark,layer){
-  const t0=c.at??sc.start,out=c.out??sc.end+1; const box=el(layer,'cap '+(c.tone==='alert'?'alert '+(PLAN._theme.alertPill==='#c4092e'?'':'inkalert '):'')+(dark?'dark':'light'));
+  const t0=c.at??sc.start,out=c.out??sc.end+1; const box=el(layer,'cap '+(c.shimmer||c.look==='cinema'||PLAN.look==='cinema'?'cinema ':'')+(c.tone==='alert'?'alert '+(PLAN._theme.alertPill==='#c4092e'?'':'inkalert '):'')+(dark?'dark':'light'));
   const S={xl:430,l:152,m:120,s:92}[c.size||'l']||+c.size||152,small=c.small??(c.size==='xl'?96:c.size==='s'?66:85);
   const inner=el(box,'',{display:'flex',flexDirection:'column'}),rows=[];let rtl=false;
   const row=(kind,part,def)=>{part=P_(part);const isH=kind==='hero',fs=isH?S:small,line=el(inner,kind,{fontSize:u(fs)});if(joined(part.text||part.words?.flat().join(' ')||'')){line.dir='rtl';rtl=true}
@@ -27,7 +28,7 @@ function caption(sc,c,dark,layer){
     if(kind==='lead'&&part.align)st(line,{alignSelf:{left:'flex-start',center:'center',right:'flex-end'}[part.align]});
     if(isH)st(line,{alignSelf:{center:'center',right:'flex-end'}[part.align||c.align]||'flex-start'});
     ws.forEach(([w,at],i)=>{const word=el(line,'w',i?{marginInlineStart:isH?'.27em':'.25em'}:{});
-      if(isH&&anim==='letters'&&!joined(w)){graphemes(w).forEach((g,k)=>{const s=el(word,'g');el(s,'ink',{},g,'span');rows.push({e:s,at:at+k*(part.step??.095),anim:'letter',isH})});sfx(at,part.sfx||'tap',.95)}
+      if(isH&&anim==='letters'&&!noSplit(w)){graphemes(w).forEach((g,k)=>{const s=el(word,'g');el(s,'ink',{},g,'span');rows.push({e:s,at:at+k*(part.step??.095),anim:'letter',isH})});sfx(at,part.sfx||'tap',.95)}
       else{const ik=isH?el(word,'ink',{},w,'span'):(word.textContent=w,word);if(isH&&anim==='count'&&/[0-9\u0966-\u096f\u09e6-\u09ef]/.test(w)){word._dur=part.dur??.8;word._count=counter(w,ik,word)}rows.push({e:word,at,anim:isH&&anim==='letters'?'rise':anim,isH,first:ws[0][1]});if(isH){if(anim==='slam'){sfx(at+.1,part.sfx||c.sfx||'impact',i?.6:.8);(sc._shake??=[]).push(at+.13)}else if(anim==='count'){for(let k=0;k<6;k++)sfx(at+k*.11,'tick',.35);sfx(at+(part.dur??.8)*.92,part.sfx||c.sfx||'tap',1.1)}else sfx(at+.03,part.sfx||c.sfx||'tap',i?.85:1)}}});
     return line};
   let lead,hero,tail,at=t0;

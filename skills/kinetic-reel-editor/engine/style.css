@@ -6,7 +6,7 @@ html,body{background:#000;overflow:hidden}
 .scene{position:absolute;inset:0;overflow:hidden}
 .scene>img,.media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* captions: small lead / big gradient hero / small tail */
-.cap{position:absolute;display:flex;flex-direction:column;white-space:nowrap;line-height:1;letter-spacing:-.018em}
+.cap{position:absolute;display:flex;flex-direction:column;white-space:nowrap;line-height:1;letter-spacing:-.018em;text-wrap:balance}
 .lead{align-self:flex-start;font-weight:var(--leadw)}.tail{font-weight:var(--leadw)}
 .hero{font-weight:var(--herow);letter-spacing:-.018em;font-stretch:94%}
 /* room for matras and descenders: gradient text is only painted inside its own boxes */
@@ -21,15 +21,20 @@ html,body{background:#000;overflow:hidden}
 .dark .hero{filter:drop-shadow(0 calc(7*var(--u)) calc(7*var(--u)) rgba(0,0,0,.5))}
 .dark .lead,.dark .tail{text-shadow:0 calc(3*var(--u)) calc(10*var(--u)) rgba(0,0,0,.45)}
 .cap.alert .ink{background-image:linear-gradient(180deg,var(--alert1),var(--alert2) 80%)}
-.pill{position:absolute;border-radius:999px;overflow:hidden;white-space:nowrap;font-weight:640;line-height:1;display:flex;align-items:center;justify-content:center}
+.pill{position:absolute;border-radius:999px;overflow:hidden;white-space:nowrap;font-weight:640;line-height:1;display:flex;align-items:center;justify-content:center;text-wrap:balance}
 .pill.red{background:var(--alertPill);color:var(--alertText);box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(0,0,0,.22)}
 .pill.lime{background:linear-gradient(180deg,var(--pillhi),var(--pill));color:#0e1a08;border:calc(3*var(--u)) solid rgba(255,255,255,.75);box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) rgba(0,0,0,.25)}
 .pill.ink2{background:#101610;color:#fff}
 .mint{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 58%,var(--bg3) 100%)}
 .band{position:absolute;left:0;right:0;background:var(--band)}
-.card{position:absolute;background:#fff;overflow:hidden;box-shadow:0 calc(22*var(--u)) calc(50*var(--u)) rgba(var(--shadow),.22)}
+.card{position:absolute;background:#fff;overflow:hidden;box-shadow:0 calc(22*var(--u)) calc(50*var(--u)) rgba(var(--shadow),.22);text-wrap:balance}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .ui{font-family:Inter,var(--font),sans-serif;letter-spacing:-.01em;color:#0f1411}
 
 /* near-red themes use ink for 'alert'; on footage it needs a light edge to read */
 .cap.dark.alert.inkalert .ink{background-image:linear-gradient(180deg,#fff,#d9dedb 80%)}
+
+/* cinema shimmer mode (optional, keeps default kinetic mode intact) */
+.cap.cinema .ink{font-family:'NotoSerifBengali','SolaimanLipi',serif;background-image:linear-gradient(108deg,transparent 35%,rgba(255,255,255,.92) 48%,transparent 61%),linear-gradient(180deg,#FFFDF3 10%,#FFE7A6 38%,#FFC24A 68%,#C97D10 95%)!important;background-size:240% 100%,100% 100%;animation:kreShimmer 1.1s ease-out 1 both}
+.cap.cinema .hero{filter:drop-shadow(0 calc(6*var(--u)) calc(8*var(--u)) rgba(20,5,12,.6)) drop-shadow(0 calc(16*var(--u)) calc(30*var(--u)) rgba(0,0,0,.5))}
+@keyframes kreShimmer{from{background-position:120% 0,0 0}to{background-position:-60% 0,0 0}}

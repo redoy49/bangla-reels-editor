@@ -130,6 +130,16 @@ python3 scripts/sounds.py add path/to/folder
 
 The editor prefers sounds from your folder and falls back to the bundled set when something is missing. Name files after what they sound like, such as `Soft Air Whoosh.mp3`.
 
+### Charts and icons
+
+Icons are bundled in `engine/vendor/icons/` with `engine/icons.js`: **Feather Icons** (`feather`) is the default, and **Lucide Icons** (`lucide`) is included as an expanded fallback.
+
+Six vanilla JS chart libraries are bundled in `engine/vendor/charts/` with `engine/charts.js` (`renderChart(el, { lib, type, labels, values, color })`): `chartjs` (default), `echarts`, `lightweight` (TradingView), `d3`, `g2`, and `frappe`. Three repos cannot run directly in a plain Playwright/Chromium engine: `MPAndroidChart` (Java/Android), `recharts` (React-only), and `visx` (React-only).
+
+### Caption modes
+
+Both modes stay available: the default `kinetic` gradient look and the optional `cinema` gold shimmer sweep (`"shimmer": true` on a caption, or `"look": "cinema"` in `plan.json`).
+
 ### Text-to-speech (optional)
 
 If you only have a script and no recorded voice yet, generate a voiceover with `scripts/tts.py`. It defaults to free `edge-tts` (`bn-BD-PradeepNeural` or `bn-BD-NabanitaNeural`), and also supports ElevenLabs `eleven_v4` (`ELEVENLABS_API_KEY`) and Google `gemini-3.8-flash-tts` (`GEMINI_API_KEY` + `google-genai`).
