@@ -141,8 +141,15 @@ function glasschart(sc,root){
   if(window.renderIcon)icWrap.innerHTML=window.renderIcon(sc.icon||'trending-up',{lib:sc.iconLib||'feather',size:Math.round(u(30)),color:PLAN._theme.hi||'#38bdf8',strokeWidth:2.2});
   el(hdr,'',{fontSize:u(36),fontWeight:700,color:'#f8fafc',letterSpacing:'-.01em'},sc.title||'');
   const chartBox=el(card,'',{flex:1,display:'flex',alignItems:'center',justifyContent:'center',willChange:'clip-path'});
-  if(window.renderChart){
-    window.renderChart(chartBox,{lib:sc.chartLib||'chartjs',type:sc.chartType||'area',labels:sc.labels||['১','২','৩','৪','৫'],values:sc.values||(sc.down?[90,72,58,36,20]:[15,28,35,62,95]),color:sc.down?'#f43f5e':(PLAN._theme.hi||'#38bdf8'),width:Math.round(cw-u(76)),height:Math.round(ch-u(150))});
+  const accent=sc.down?'#f43f5e':(PLAN._theme.hi||'#38bdf8');
+  const hasSeries=Array.isArray(sc.values)&&sc.values.length>=2;
+  if(hasSeries&&window.renderChart){
+    const lbls=Array.isArray(sc.labels)&&sc.labels.length===sc.values.length?sc.labels:sc.values.map((_,i)=>String(i+1));
+    window.renderChart(chartBox,{lib:sc.chartLib||'chartjs',type:sc.chartType||'area',labels:lbls,values:sc.values,color:accent,width:Math.round(cw-u(76)),height:Math.round(ch-u(150))});
+  }else if(sc.metric!=null&&String(sc.metric).trim()!==''){
+    el(chartBox,'',{fontSize:u(120),fontWeight:700,color:accent,lineHeight:1.05,textAlign:'center',textShadow:`0 ${u(6)}px ${u(28)}px ${accent}55`},String(sc.metric));
+  }else if(window.renderIcon){
+    chartBox.innerHTML=window.renderIcon(sc.icon||(sc.down?'trending-down':'trending-up'),{lib:sc.iconLib||'feather',size:Math.round(u(130)),color:accent,strokeWidth:1.8});
   }
   sfx(sc.start+.08,'whoosh',.65);sfx(sc.start+.28,'glint',.8);
   return{dark:true,behind:front,front,draw(t){
@@ -150,8 +157,10 @@ function glasschart(sc,root){
     const p=E.back(prog(t,sc.start+.05,.55),.85);
     card.style.opacity=prog(t,sc.start+.05,.22);
     card.style.transform=`translateY(${u(48)*(1-p)}px) scale(${lerp(.94,1,p)})`;
-    const cp=E.io(prog(t,sc.start+.12,Math.min(.9,Math.max(.4,(sc.end-sc.start)*.55))));
-    chartBox.style.clipPath=`inset(0 ${100*(1-cp)}% 0 0)`;
+    if(hasSeries){
+      const cp=E.io(prog(t,sc.start+.12,Math.min(.9,Math.max(.4,(sc.end-sc.start)*.55))));
+      chartBox.style.clipPath=`inset(0 ${100*(1-cp)}% 0 0)`;
+    }
   }}
 }
 

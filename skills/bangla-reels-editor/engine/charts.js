@@ -6,8 +6,9 @@ window.CHART_LIBS = ['chartjs', 'echarts', 'highcharts', 'lightweight', 'd3', 'g
 window.renderChart = function (el, cfg) {
   cfg = cfg || {};
   var lib = (cfg.lib || 'chartjs').toLowerCase();
-  var labels = cfg.labels || ['1', '2', '3', '4', '5'];
-  var values = cfg.values || [12, 24, 21, 45, 78];
+  var values = Array.isArray(cfg.values) ? cfg.values : [];
+  if (!values.length) return null;
+  var labels = Array.isArray(cfg.labels) && cfg.labels.length === values.length ? cfg.labels : values.map(function (_, i) { return String(i + 1); });
   var color = cfg.color || '#38bdf8';
   var type = cfg.type || 'line';
   var title = cfg.title || '';

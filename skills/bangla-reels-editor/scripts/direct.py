@@ -170,10 +170,23 @@ while k < N and style == "kinetic":
     if f["cta"] and photos and not force: sc = {"type": "cta", "start": s0, "end": s1, "post": {"name": a.topic.title()[:22] or "Your Page", "image": photos[-1]}, "captions": [cap(f, .72, k)]}; S.append(sc); log_.append((sc, "call to action")); gr += 1; k += 1; continue
     if f["country"] and home and d > 1.3 and not force: sc = {"type": "map", "start": s0, "end": s1, "from": home, "to": f["country"], "captions": [cap(f, .72, k)]}; S.append(sc); log_.append((sc, f"a place: {f['country']}")); gr += 1; k += 1; continue
     if any(x in f["props"] for x in ("chart", "chartdown")) and not force and d > 1.1:
-        down = "chartdown" in f["props"]
-        lbls = ["১", "২", "৩", "৪", "৫"] if _dig == "bn" else ["1", "2", "3", "4", "5"]
-        sc = {"type": "glasschart", "start": s0, "end": s1, "glass": "liquid" if gr % 2 else "solid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "chartLib": "chartjs", "chartType": "area", "down": down, "title": show(f["hero"]), "labels": lbls, "captions": [cap(f, .16, k)]}
-        S.append(sc); log_.append((sc, "auto Solid/Liquid Glass chart + Feather icon")); gr += 1; k += 1; continue
+        _bn2en = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+        _mult = {"হাজার": 1e3, "k": 1e3, "লাখ": 1e5, "lakh": 1e5, "কোটি": 1e7, "cr": 1e7, "crore": 1e7, "মিলিয়ন": 1e6, "m": 1e6}
+        _hits = re.findall(r"([০-৯0-9]+(?:,[০-৯0-9]{2,3})*(?:\.[০-৯0-9]+)?)\s*(%|হাজার|লাখ|কোটি|মিলিয়ন|lakh|crore|cr|k|m)?", f["txt"], re.I)
+        _vals, _lbls = [], []
+        for raw, unit in _hits:
+            try: val = float(raw.translate(_bn2en).replace(",", "")) * _mult.get(unit.lower(), 1.0)
+            except ValueError: continue
+            if 2000 <= val <= 2099 and not unit: continue  # skip bare years as chart values
+            _vals.append(round(val, 2) if val % 1 else int(val))
+            _lbls.append((raw + (" " + unit if unit and unit != "%" else unit)).strip())
+        down = "chartdown" in f["props"] or (len(_vals) >= 2 and _vals[-1] < _vals[0])
+        if len(_vals) >= 2:
+            sc = {"type": "glasschart", "start": s0, "end": s1, "glass": "liquid" if gr % 2 else "solid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "chartLib": "chartjs", "chartType": "area", "down": down, "title": show(f["hero"]), "labels": _lbls, "values": _vals, "captions": [cap(f, .16, k)]}
+            S.append(sc); log_.append((sc, "auto Solid/Liquid Glass chart (spoken values)")); gr += 1; k += 1; continue
+        if len(_vals) == 1:
+            sc = {"type": "glasschart", "start": s0, "end": s1, "glass": "liquid" if gr % 2 else "solid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "down": down, "title": show(f["hero"]), "metric": _lbls[0], "captions": [cap(f, .16, k)]}
+            S.append(sc); log_.append((sc, "auto Solid/Liquid Glass metric card (single spoken value)")); gr += 1; k += 1; continue
     if f["props"] and not force and not f["weak"] and d > .95:
         # neighbouring short phrases with their own ideas become one list scene
         run_ = [k]

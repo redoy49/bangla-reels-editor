@@ -187,3 +187,7 @@ python3 scripts/cutout.py product.jpg product.png --model birefnet
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists bundled fonts, icons, chart libs, motion/3D libraries, shot recipes, and first-run downloads.
 - Default output is 1080x1920 at 30 fps. Pass `--size` for landscape or square cuts, and `--denoise off` on `render.py` if your microphone audio is already clean.
 - Set `BRE_CACHE` if you want downloaded models and custom sound packs stored somewhere other than `~/.cache/bangla-reels-editor` (an existing `~/.cache/kinetic-reel-editor` is reused automatically).
+
+## Future improvements
+
+- One-time `brand.json` preset to apply your default `--accent`, `font`, `watermark`, `--denoise`, `music`, and `--digits` automatically across every reel.
