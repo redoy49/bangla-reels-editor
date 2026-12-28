@@ -1,8 +1,8 @@
 'use strict';
 /* Every scene function gets (sc, root) and returns {draw(t), dark, behind, front}.
    behind = layer under the cut-out person, front = layer on top. */
-const mint=(root,band)=>{el(root,'fill mint')};
-function bandFx(sc,root){const b=sc.band===false?null:el(root,'band');const y1=(sc.band?.y??.585)*H,h=(sc.band?.h??.172)*H,at=sc.band?.at??sc.start+.12;
+const mint=(root,band)=>{if(PLAN.bgImage){img(root,A(PLAN.bgImage),{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'})}else{el(root,'fill mint')}};
+function bandFx(sc,root){const b=(sc.band===false||(PLAN.bgImage&&sc.band!==true))?null:el(root,'band');const y1=(sc.band?.y??.585)*H,h=(sc.band?.h??.172)*H,at=sc.band?.at??sc.start+.12;
   return t=>{if(b){const p=E.expo(prog(t,at,.6));st(b,{top:y1-h*p,height:h*p,opacity:prog(t,at,.15)})}}}
 
 /* ---------- talk: the person on camera ---------- */
@@ -127,32 +127,40 @@ function blueprint(sc,root){mint(root);const L=el(root,'fill'),front=el(root,'fi
 
 /* ---------- glasschart: Solid/Liquid Glass card + Feather/Lucide icon + Chart.js/ECharts/Highcharts ---------- */
 function glasschart(sc,root){
-  const bg=el(root,'fill',{background:`radial-gradient(900px 680px at 50% 24%,${PLAN._theme.lo}38,transparent 70%),linear-gradient(172deg,#111827,#070a12 85%)`});
+  const isDark=(sc.theme==='dark')||(sc.theme!=='light'&&PLAN._theme.mode==='dark');
   let sh=null;
-  if(sc.shader!==false&&window.createShaderBg){
-    const cv=el(bg,'fill',{},'','canvas');cv.width=Math.round(W/2);cv.height=Math.round(H/2);
-    sh=window.createShaderBg(cv,{colorA:'#090d16',colorB:PLAN._theme.lo||'#1d4ed8',colorC:'#4c1d95'});
+  if(isDark){
+    const bg=el(root,'fill',{background:`radial-gradient(900px 680px at 50% 24%,${PLAN._theme.lo}38,transparent 70%),linear-gradient(172deg,#111827,#070a12 85%)`});
+    if(sc.shader!==false&&window.createShaderBg){
+      const cv=el(bg,'fill',{width:'100%',height:'100%',display:'block'},'','canvas');cv.width=Math.round(W/2);cv.height=Math.round(H/2);
+      sh=window.createShaderBg(cv,{colorA:'#090d16',colorB:PLAN._theme.lo||'#1d4ed8',colorC:'#4c1d95'});
+    }
+  }else{
+    mint(root);
   }
-  const front=el(root,'fill'),gClass=sc.glass==='liquid'?'liquid-glass':'solid-glass-strong';
+  const front=el(root,'fill');
+  const gClass=isDark?(sc.glass==='liquid'?'liquid-glass':'solid-glass-strong'):(sc.glass==='liquid'?'light-liquid-glass':'light-solid-glass');
+  const pClass=isDark?'solid-glass-pill':'light-glass-pill';
+  const titleCol=isDark?'#f8fafc':'#0f2d6b';
+  const accent=sc.down?'#e11d48':(isDark?(PLAN._theme.hi||'#38bdf8'):(PLAN._theme.lo||'#1d4ed8'));
   const cw=Math.round(W*.86),ch=Math.round(H*.38),cy=Math.round(H*.53);
   const card=el(front,'abs '+gClass,{left:(W-cw)/2,top:cy-ch/2,width:cw,height:ch,padding:u(36),display:'flex',flexDirection:'column',gap:u(18)});
-  const hdr=el(card,'',{display:'flex',alignItems:'center',gap:u(16)});
-  const icWrap=el(hdr,'solid-glass-pill',{width:u(58),height:u(58),display:'grid',placeItems:'center',flexShrink:0});
-  if(window.renderIcon)icWrap.innerHTML=window.renderIcon(sc.icon||'trending-up',{lib:sc.iconLib||'feather',size:Math.round(u(30)),color:PLAN._theme.hi||'#38bdf8',strokeWidth:2.2});
-  el(hdr,'',{fontSize:u(36),fontWeight:700,color:'#f8fafc',letterSpacing:'-.01em'},sc.title||'');
-  const chartBox=el(card,'',{flex:1,display:'flex',alignItems:'center',justifyContent:'center',willChange:'clip-path'});
-  const accent=sc.down?'#f43f5e':(PLAN._theme.hi||'#38bdf8');
+  const hdr=el(card,'',{display:'flex',alignItems:'center',gap:u(16),position:'relative',zIndex:1});
+  const icWrap=el(hdr,pClass,{width:u(58),height:u(58),display:'grid',placeItems:'center',flexShrink:0});
+  if(window.renderIcon)icWrap.innerHTML=window.renderIcon(sc.icon||'trending-up',{lib:sc.iconLib||'feather',size:Math.round(u(30)),color:accent,strokeWidth:2.2});
+  el(hdr,'',{fontSize:u(36),fontWeight:700,color:titleCol,letterSpacing:'-.01em'},sc.title||'');
+  const chartBox=el(card,'',{flex:1,display:'flex',alignItems:'center',justifyContent:'center',willChange:'clip-path',position:'relative',zIndex:1});
   const hasSeries=Array.isArray(sc.values)&&sc.values.length>=2;
   if(hasSeries&&window.renderChart){
     const lbls=Array.isArray(sc.labels)&&sc.labels.length===sc.values.length?sc.labels:sc.values.map((_,i)=>String(i+1));
     window.renderChart(chartBox,{lib:sc.chartLib||'chartjs',type:sc.chartType||'area',labels:lbls,values:sc.values,color:accent,width:Math.round(cw-u(76)),height:Math.round(ch-u(150))});
   }else if(sc.metric!=null&&String(sc.metric).trim()!==''){
-    el(chartBox,'',{fontSize:u(120),fontWeight:700,color:accent,lineHeight:1.05,textAlign:'center',textShadow:`0 ${u(6)}px ${u(28)}px ${accent}55`},String(sc.metric));
+    el(chartBox,'',{fontSize:u(124),fontWeight:700,color:accent,lineHeight:1.05,textAlign:'center',textShadow:isDark?`0 ${u(6)}px ${u(28)}px ${accent}55`:`0 ${u(8)}px ${u(24)}px rgba(29,78,216,.16)`},String(sc.metric));
   }else if(window.renderIcon){
     chartBox.innerHTML=window.renderIcon(sc.icon||(sc.down?'trending-down':'trending-up'),{lib:sc.iconLib||'feather',size:Math.round(u(130)),color:accent,strokeWidth:1.8});
   }
   sfx(sc.start+.08,'whoosh',.65);sfx(sc.start+.28,'glint',.8);
-  return{dark:true,behind:front,front,draw(t){
+  return{dark:isDark,behind:front,front,draw(t){
     if(sh)sh.draw(t-sc.start);
     const p=E.back(prog(t,sc.start+.05,.55),.85);
     card.style.opacity=prog(t,sc.start+.05,.22);

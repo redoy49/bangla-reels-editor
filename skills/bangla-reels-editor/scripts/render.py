@@ -157,6 +157,7 @@ def assets(P, base, work):
             if r[5:] not in palette.KEEP_COLOR and P["_theme"].get("recolorProps", True) and palette.dh(P["_theme"]["hue"], 140) > 12:
                 q = f"{work}/prop_{r[5:]}_{sha(P['_theme']['hue'], P['_theme']['lo'])}.webp"; os.path.exists(q) or palette.recolor_prop(p, q, P["_theme"]["hue"], P["_theme"]["lo"]); p = q
         elif r.startswith("scene:"): p = f"{SKILL}/assets/scenes/{r[6:]}.jpg"
+        elif r.startswith("bg:"): p = f"{SKILL}/assets/backgrounds/{r[3:]}.jpg"
         else: p = os.path.join(base, r)
         if not os.path.exists(p): die(f"file not found: {r}")
         if p.lower().endswith(VID):
@@ -182,6 +183,11 @@ def assets(P, base, work):
         if s["type"] == "studio": add("prop:wand"); [add(c[0]) for c in (s.get("corners", [["prop:camera"], ["prop:folder"]]) or [])]
         if s["type"] != "glasschart": add(s.get("icon"))
         [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
+    if P.get("bgImage") in (None, "auto") and P.get("style", "kinetic") == "kinetic" and P["_theme"].get("mode") != "dark" and os.path.exists(f"{SKILL}/assets/backgrounds/sky-white.jpg"):
+        P["bgImage"] = "bg:sky-white"
+    elif P.get("bgImage") in (False, "none"):
+        P["bgImage"] = None
+    add(P.get("bgImage"))
     P["_assets"] = A; P["_broll"] = B
 
 REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "glasschart": [], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}

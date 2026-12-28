@@ -182,11 +182,11 @@ while k < N and style == "kinetic":
             _lbls.append((raw + (" " + unit if unit and unit != "%" else unit)).strip())
         down = "chartdown" in f["props"] or (len(_vals) >= 2 and _vals[-1] < _vals[0])
         if len(_vals) >= 2:
-            sc = {"type": "glasschart", "start": s0, "end": s1, "glass": "liquid" if gr % 2 else "solid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "chartLib": "chartjs", "chartType": "area", "down": down, "title": show(f["hero"]), "labels": _lbls, "values": _vals, "captions": [cap(f, .16, k)]}
-            S.append(sc); log_.append((sc, "auto Solid/Liquid Glass chart (spoken values)")); gr += 1; k += 1; continue
+            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "glass": "liquid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "chartLib": "chartjs", "chartType": "area", "down": down, "title": show(f["hero"]), "labels": _lbls, "values": _vals, "captions": [cap(f, .16, k)]}
+            S.append(sc); log_.append((sc, "auto Light Liquid Glass chart (spoken values)")); gr += 1; k += 1; continue
         if len(_vals) == 1:
-            sc = {"type": "glasschart", "start": s0, "end": s1, "glass": "liquid" if gr % 2 else "solid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "down": down, "title": show(f["hero"]), "metric": _lbls[0], "captions": [cap(f, .16, k)]}
-            S.append(sc); log_.append((sc, "auto Solid/Liquid Glass metric card (single spoken value)")); gr += 1; k += 1; continue
+            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "glass": "liquid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "down": down, "title": show(f["hero"]), "metric": _lbls[0], "captions": [cap(f, .16, k)]}
+            S.append(sc); log_.append((sc, "auto Light Liquid Glass metric card (single spoken value)")); gr += 1; k += 1; continue
     if f["props"] and not force and not f["weak"] and d > .95:
         # neighbouring short phrases with their own ideas become one list scene
         run_ = [k]
@@ -203,8 +203,7 @@ while k < N and style == "kinetic":
             for x in its: used[x["src"][5:]] -= 1
         p = pickp(f["props"], f["txt"])
         if p:
-            en = ent[ei % len(ent)]; ei += 1; it = {"src": "prop:" + p, "at": round(s0 + .08, 2), "size": .72, "y": .53, "enter": en}; sc = {"type": "props", "start": s0, "end": s1, "items": [it], "captions": [cap(f, .17, k)]}
-            if ei % 2 == 0: sc["band"] = False
+            en = ent[ei % len(ent)]; ei += 1; it = {"src": "prop:" + p, "at": round(s0 + .08, 2), "size": .72, "y": .53, "enter": en}; sc = {"type": "props", "start": s0, "end": s1, "band": False, "items": [it], "captions": [cap(f, .17, k)]}
             if f["neg"] and d > 1.2:
                 n = next(w for w in f["ws"] if NEG.match(clean(w["w"]))); 
                 if n["s"] - s0 > .7: it.update(out=round(min(n["s"] + .3, s1 - .35), 2), exit="dust")
@@ -255,6 +254,8 @@ if faceless:
     Z = {"voiceover": os.path.relpath(vo, base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
 else:
     Z = {"source": os.path.relpath(A["video"], base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
+if style == "kinetic" and theme.get("mode") != "dark":
+    Z["bgImage"] = "bg:sky-white"
 if crop: Z["crop"] = crop
 json.dump(Z, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for s, w in log_: h = (s.get("captions") or [{}])[0].get("hero") or s.get("title") or s.get("box") or s.get("big") or s.get("name") or s.get("top") or s; print(f"{s['start']:6.2f}-{s['end']:5.2f} {s['type']:<9} {(' '.join(x[0] for x in h.get('words', [])) or '-')[:22]:<22} {h.get('anim',''):<8} -> {s.get('transition','end'):<6} {w}")

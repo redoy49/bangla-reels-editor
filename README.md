@@ -24,7 +24,8 @@ Copy this into any new chat when you want to edit a clip:
 Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 30fps Bangla reel.
 Keep SolaimanLipi as the default font, transcribe with faster-whisper (turbo), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
 Never cover the speaker's face with transitions, keep a visual change every 3 to 5 seconds, and adapt the style to the video.
-Use Solid/Liquid Glass cards, Feather icons, charts, shot recipes, or cinema gold shimmer only where they fit what is being said.
+Use Light Liquid Glass cards, Feather icons, charts, shot recipes, or clean cutouts only where they fit what is being said.
+Default to assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with zero black cards or horizontal flat bands, or generate a same-pattern pastel-to-white diagonal gradient matching the reel's accent colour. Keep caption colours consistent across frames.
 ```
 
 ## Bangla fonts
@@ -54,11 +55,16 @@ Seven example clips cover the six base styles. `neon` and `canvas` use the same 
     <td width="25%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><img src="docs/samples/preview.gif" alt="Bangla kinetic typography reel sample" width="100%"></td>
     <td width="25%" align="center"><b><code>canvas</code> · 41 s</b><br><img src="docs/samples/canvas-preview.gif" alt="Canvas style reel sample" width="100%"></td>
     <td width="25%" align="center"><b><code>studio</code> · 23 s</b><br><img src="docs/samples/studio-preview.gif" alt="Studio style reel sample" width="100%"></td>
+    <td width="25%" align="center"><b><code>kinetic</code> · Liquid Glass (Bn)</b><br><img src="docs/samples/bangla-liquid-glass-preview.gif" alt="Bangla Light Liquid Glass reel sample" width="100%"><br><a href="docs/samples/bangla-liquid-glass-reel.mp4">Watch full preview (MP4)</a></td>
   </tr>
 </table>
 
 <details>
-<summary><b>Still frames from the two <code>kinetic</code> reels</b></summary>
+<summary><b>Still frames from the Bangla Light Liquid Glass &amp; <code>kinetic</code> reels</b></summary>
+
+| Hook behind speaker (`Clean Pop`) | Custom cutout, zero blue band | Light Liquid Glass card (`bg:sky-white`) |
+| :---: | :---: | :---: |
+| <img src="docs/samples/bangla-liquid-glass-1.jpg" alt="Bangla hook behind speaker with Clean Pop grade" width="230"> | <img src="docs/samples/bangla-liquid-glass-2.jpg" alt="White BMW i8 cutout on sky-white gradient" width="230"> | <img src="docs/samples/bangla-liquid-glass-3.jpg" alt="Light Liquid Glass card on sky-white background" width="230"> |
 
 | Text behind the speaker | Custom artwork | Counting numbers |
 | :---: | :---: | :---: |
@@ -156,9 +162,20 @@ python3 scripts/cutout.py product.jpg product.png --model birefnet
 
 `sounds.py add` registers your own sound effect folder so the editor picks from it first and fills gaps from the bundled library. `cutout.py` defaults to `birefnet` for sharper edges and keeps `--model isnet` for lighter CPU runs.
 
+## Default background &amp; color grade
+
+Light `kinetic` graphic, `props`, and `glasschart` scenes default to **`skills/bangla-reels-editor/assets/backgrounds/sky-white.jpg`** (`"bgImage": "bg:sky-white"`) — a clean sky-blue to pure-white diagonal gradient paired with **Light Liquid Glass** cards (`.light-liquid-glass`), no black cards/backgrounds, and no horizontal flat band.
+
+<p align="center">
+  <img src="skills/bangla-reels-editor/assets/backgrounds/sky-white.jpg" alt="Default sky-blue to white diagonal gradient background" width="180">
+</p>
+
+- For another accent or brand colour (emerald, coral, lavender, warm cream), generate or supply a **same-pattern soft pastel → pure white diagonal gradient (`1080×1920`)** and set `"bgImage": "path/to/your-bg.jpg"` in `plan.json`.
+- Default video grade is **`Clean Pop Balanced`** (`"grade": "clean"`), lifting dull phone shadows and highlights without overly warm skin tones. Named presets (`clean`, `neutral`, `warm`, `cinema`, `classic`) and Rec.709/sRGB `.cube`/`.3dl` LUT paths are supported via `"grade"`.
+
 ## Built-in toolbox
 
-- Glass UI (`engine/glass.css`): `.solid-glass`, `.solid-glass-strong`, `.liquid-glass`, and `.solid-glass-pill`.
+- Glass UI (`engine/glass.css`): Light frosted defaults `.light-liquid-glass`, `.light-solid-glass`, `.light-glass-pill` (zero black cards in light mode), plus dark variants `.solid-glass`, `.solid-glass-strong`, `.liquid-glass`, and `.solid-glass-pill` when `"theme": "dark"` is explicitly requested.
 - Icons (`engine/icons.js`): Feather Icons by default, with Lucide Icons as fallback.
 - Charts (`engine/charts.js`): `chartjs` (default), `echarts`, `highcharts`, `lightweight`, `d3`, `g2`, and `frappe`. Note that Highcharts requires its own license for commercial products.
 - Motion and 3D (`engine/vendor/motion/`): GSAP, Anime.js, Motion, Animate.css, and Three.js.
