@@ -42,18 +42,24 @@ Ask the user only when a name, price or number is truly unclear.
 
 **4. Direct.** Look at `job/sheet.jpg`, read the scene list, then edit `job/plan.json`. This is where the quality comes from. For each scene ask: is this the word they must remember? Does the picture mean the same thing as the sentence? Is there a better idea? Read `references/director.md` before your first edit and `references/plan-format.md` for every option.
 
-**5. Review** until there are no FIX lines and the score is 90 or more:
+**5. Storyboard-first approval (REQUIRED before final render).**
+Run review until there are no `FIX` lines and the score is 90 or more:
 ```
 python3 SKILL/scripts/review.py job/plan.json --analysis job/analysis.json
 python3 SKILL/scripts/render.py job/plan.json job/sheet.jpg --stills 0.8,2.6,5.1
 ```
-The score measures pace and timing, not taste. Look at the stills yourself, and clear every `WARNING` from the renderer: they catch covered faces, hidden words and text off the frame.
+The score measures pace and timing, not taste. Do **not** pass `--render` or export `final.mp4` yet. Present to the user:
+- Corrected transcript summary (flag any unclear Bangla words/prices/names).
+- A **Scene-by-Scene Storyboard table** (time window, scene type, caption/hero word, visual/glass/chart/icon choice, transition).
+- The generated preview contact sheet (`job/sheet.jpg`) and keyframe still PNGs with clickable `file:///` links so the user can inspect and comment on any frame before rendering.
 
-**6. Render**, then check a few frames of the finished file and that it has sound:
+Wait for the user's approval (or apply requested one-line tweaks to `plan.json` and re-generate only the changed stills).
+
+**6. Render**, only after storyboard approval, then check a few frames of the finished file and that it has sound:
 ```
 python3 SKILL/scripts/render.py job/plan.json job/final.mp4
 ```
-About 5 minutes per minute of video on two cores. If commands time out, run it in the background, or render `--range 0-15`, `15-30` and so on.
+Default output is **1080×1920 at 30 fps** (override `"fps"` or `"size"` in `plan.json` if needed). About 5 minutes per minute of video on two cores. If commands time out, run it in the background, or render `--range 0-15`, `15-30` and so on.
 
 For a version inside a presentation frame with a live editing timeline, see "The frame" in `references/styles.md`.
 
@@ -61,15 +67,16 @@ Tell the user the colour you chose and why, what you corrected, and anything you
 
 ## Rules that make it look right
 
-1. **The voice drives everything.** Hero words appear when they are spoken, up to 0.1 s early, never late.
-2. **1-3 big words per caption**: the ones to remember. Little words go small in `lead` and `tail`. In `kinetic` never caption everything; the other styles do show nearly every word.
-3. **One main style per reel.** Never mix all styles, charts, or animation engines in a single video (`kinetic` + optional `cinema` gold shimmer `"shimmer": true` works cleanly).
-4. **Visual change every 3-5 seconds (no caption-only half).** Alternate speaker, zoom, props, charts, or glass cards; leave one or two brief beats without text so the face can breathe.
-5. **One idea on screen at a time.** Never place a giant card/icon competing directly next to a giant headline.
-6. **Never cover the speaker's face.** Keep `orb`/white-flash transitions disabled (`leak`, `zoom`, `slide`, `cut` are the safe defaults).
-7. **Bangla typography & digits.** Default Bangla font is **`SolaimanLipi`** (Regular + Bold); alternatives: `noto-sans`, `noto-serif`, `tiro-bangla`, `anek`. Never split Bengali conjuncts with `letters` animation (`rise`/`wipe` only). Use `--digits auto|bn|en` (`bn` for stories, `en` for tech/stats).
-8. **Sound is automatic.** Every word, object and transition gets the best match from 61 bundled sounds, chosen for the style. A few emphasised words get their own (money, photo, comment, wrong). If the user has a folder of their own sound effects, run `python3 SKILL/scripts/sounds.py add FOLDER` once: those are used first and the library fills the gaps. `sounds.py list STYLE` shows the choices; change them with `sounds` in the plan.
-9. **Easy one-line revisions.** Accept plain requests (e.g. "add a growth chart at 20s", "add gold shimmer to hero words") and adjust only that spot without rebuilding the whole look.
+1. **Storyboard before rendering.** Always stop at `words.txt`, a Scene-by-Scene storyboard table, and `sheet.jpg` / keyframe stills first. Render `final.mp4` only after the user approves.
+2. **The voice drives everything.** Hero words appear when they are spoken, up to 0.1 s early, never late.
+3. **1-3 big words per caption**: the ones to remember. Little words go small in `lead` and `tail`. In `kinetic` never caption everything; the other styles do show nearly every word.
+4. **One main style per reel.** Never mix all styles, charts, or animation engines in a single video (`kinetic` + optional `cinema` gold shimmer `"shimmer": true` works cleanly).
+5. **Visual change every 3-5 seconds (no caption-only half).** Alternate speaker, zoom, props, charts, or glass cards; leave one or two brief beats without text so the face can breathe.
+6. **One idea on screen at a time.** Never place a giant card/icon competing directly next to a giant headline.
+7. **Never cover the speaker's face.** Keep `orb`/white-flash transitions disabled (`leak`, `zoom`, `slide`, `cut` are the safe defaults).
+8. **Bangla typography & digits.** Default Bangla font is **`SolaimanLipi`** (Regular + Bold); alternatives: `noto-sans`, `noto-serif`, `tiro-bangla`, `anek`. Never split Bengali conjuncts with `letters` animation (`rise`/`wipe` only). Use `--digits auto|bn|en` (`bn` for stories, `en` for tech/stats).
+9. **Sound is automatic.** Every word, object and transition gets the best match from 61 bundled sounds, chosen for the style. A few emphasised words get their own (money, photo, comment, wrong). If the user has a folder of their own sound effects, run `python3 SKILL/scripts/sounds.py add FOLDER` once: those are used first and the library fills the gaps. `sounds.py list STYLE` shows the choices; change them with `sounds` in the plan.
+10. **Easy one-line revisions.** Accept plain requests (e.g. "add a growth chart at 20s", "add gold shimmer to hero words") and adjust only that spot without rebuilding the whole look.
 
 ## Adaptive Video Playbook (pick per raw video)
 

@@ -21,8 +21,8 @@ The editor runs locally with Python, Playwright (Chromium), FFmpeg, OpenCV, and 
 Copy this into any new chat when you want to edit a clip:
 
 ```text
-Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 Bangla reel.
-Keep SolaimanLipi as the default font, transcribe with faster-whisper (turbo), and check words.txt before rendering.
+Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 30fps Bangla reel.
+Keep SolaimanLipi as the default font, transcribe with faster-whisper (turbo), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
 Never cover the speaker's face with transitions, keep a visual change every 3 to 5 seconds, and adapt the style to the video.
 Use Solid/Liquid Glass cards, Feather icons, charts, shot recipes, or cinema gold shimmer only where they fit what is being said.
 ```
