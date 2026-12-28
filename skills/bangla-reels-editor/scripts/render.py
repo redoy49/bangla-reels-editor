@@ -160,7 +160,7 @@ def assets(P, base, work):
         add(s.get("icon")); [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
     P["_assets"] = A; P["_broll"] = B
 
-REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
+REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "glasschart": [], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
 def validate(P):
     S = P.get("scenes") or die("plan has no scenes"); t = 0
     for i, s in enumerate(S):

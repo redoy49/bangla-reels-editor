@@ -1,9 +1,9 @@
 ---
-name: kinetic-reel-editor
+name: bangla-reels-editor
 description: Turns any talking video into a finished reel in one of six professional styles - kinetic (big gradient words, 3D props), neon (dark violet, glass and glowing blue type), glow (lit yellow vlog captions, whip cuts), canvas (flat red or white motion-graphics world, list bars), studio (orange italic type, white studio numbers), aqua (cool teal, bold white captions, airy white scenes). Picks style, colours, words, scenes, animations, transitions, sound effects and music itself, all timed to the voice. Use it whenever a user gives a video and wants it edited, captioned, made viral, or turned into a reel, Short, TikTok or ad, asks for motion graphics or one of these styles, or says "edit this", "same style", "eta edit kore dao" - in Bangla, English, Hindi or any language, even with no instructions at all.
 ---
 
-# Kinetic Reel Editor
+# Bangla Reels Editor
 
 Give it a talking video and it returns a finished vertical reel. Each look (type, motion, sound) is fixed and measured; the choices (style, colour, words, scenes, animations) are made fresh for each video. Scripts produce a strong first cut. You are the editor who makes it great.
 
@@ -94,6 +94,7 @@ Every raw video is different. Match the style and optional toolbox to what the s
 - **Motion, 3D & Shaders (`engine/vendor/motion/`, `engine/shader.js`):** `GSAP`, `Anime.js`, `Motion`, `Animate.css`, `Three.js`, and deterministic WebGL `createShaderBg(canvas, opts)`.
 - **Shot Recipes (`references/shot-recipes/INDEX.md`):** 124 categorized shot and motion recipe cards across 10 folders (`opening`, `typography`, `ui-entrance`, `camera`, `data`, `interaction`, `transition`, `rhythm`, `effects`, `outro`).
 - **Object Cutout (`scripts/cutout.py`):** `--model birefnet` (default, sharp hair/glass edges) or `--model isnet` (lighter CPU fallback).
+- **Auto Glass Chart Scene (`glasschart`):** Automatically triggers in `direct.py` when a phrase mentions growth, sales, profit, or decline — renders a **Solid Glass / Liquid Glass** card with a **Feather** icon badge and a live chart (`chartjs` default, or `echarts`/`highcharts`/`lightweight`/`d3`/`g2`/`frappe`).
 - **Faceless Mode (`scripts/reel.py`):** Run with `--script script.txt --tts edge` or `--voiceover voice.wav --srt voice.srt` (no raw video required).
 
 ## Colour

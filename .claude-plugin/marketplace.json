@@ -1,18 +1,18 @@
 {
-  "name": "kinetic-reel-editor",
-  "owner": { "name": "aminulzisan", "url": "https://github.com/aminulzisan" },
+  "name": "bangla-reels-editor",
+  "owner": { "name": "Redoy Al Hasan", "url": "https://github.com/redoy49" },
   "metadata": {
-    "description": "Kinetic Reel Editor: AI video editing skill for reels, Shorts and TikTok.",
-    "version": "1.3.0"
+    "description": "Bangla Reels Editor: AI video editing skill for Bangla and English vertical reels, Shorts, and TikTok.",
+    "version": "2.0.0"
   },
   "plugins": [
     {
-      "name": "kinetic-reel-editor",
+      "name": "bangla-reels-editor",
       "source": "./",
-      "description": "Turns a talking video into a finished reel in one of six styles: word-timed captions, text behind the speaker, 3D props, motion graphics, transitions, sound effects and music.",
-      "version": "1.3.0",
+      "description": "Edits talking or faceless videos into vertical reels with SolaimanLipi Bangla captions, faster-whisper STT, edge-tts/ElevenLabs v4 TTS, Solid/Liquid Glass UI, charts, Feather/Lucide icons, and 124 shot recipes.",
+      "version": "2.0.0",
       "category": "productivity",
-      "tags": ["video-editing", "captions", "kinetic-typography", "reels", "shorts"]
+      "tags": ["video-editing", "bangla", "captions", "kinetic-typography", "reels", "shorts"]
     }
   ]
 }

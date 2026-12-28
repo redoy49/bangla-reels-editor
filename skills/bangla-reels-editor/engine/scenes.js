@@ -125,4 +125,32 @@ function blueprint(sc,root){mint(root);const L=el(root,'fill'),front=el(root,'fi
   return{dark:PLAN._theme.mode==='dark',behind:front,front,draw(t){const d=E.io(prog(t,t0,.65)),s=E.io(prog(t,sAt,D)),z=1+.02*(t-sc.start);sk.style.clipPath=`inset(0 ${100*(1-d)}% ${100*s}% 0)`;re.style.clipPath=`inset(${100*(1-s)}% 0 0 0)`;re.style.opacity=s>0?1:0;sh.style.opacity=E.out(prog(t,sAt+.1,.4));st(ln,{top:cy+h/2-h*s-u(4),opacity:s>0&&s<1?1:0});L.style.transformOrigin=`50% ${cy}px`;L.style.transform=`scale(${z})`;
     if(pe){const k=E.pop(prog(t,pp.at,.8));st(pe,{opacity:prog(t,pp.at,.1),transform:`scale(${lerp(.3,1,k)})`})}}}}
 
-const SCENES={talk,photo,plain,grid,props,map:mapScene,phone,cta,blueprint};
+/* ---------- glasschart: Solid/Liquid Glass card + Feather/Lucide icon + Chart.js/ECharts/Highcharts ---------- */
+function glasschart(sc,root){
+  const bg=el(root,'fill',{background:`radial-gradient(900px 680px at 50% 24%,${PLAN._theme.lo}38,transparent 70%),linear-gradient(172deg,#111827,#070a12 85%)`});
+  let sh=null;
+  if(sc.shader!==false&&window.createShaderBg){
+    const cv=el(bg,'fill',{},'','canvas');cv.width=Math.round(W/2);cv.height=Math.round(H/2);
+    sh=window.createShaderBg(cv,{colorA:'#090d16',colorB:PLAN._theme.lo||'#1d4ed8',colorC:'#4c1d95'});
+  }
+  const front=el(root,'fill'),gClass=sc.glass==='liquid'?'liquid-glass':'solid-glass-strong';
+  const cw=Math.round(W*.86),ch=Math.round(H*.38),cy=Math.round(H*.53);
+  const card=el(front,'abs '+gClass,{left:(W-cw)/2,top:cy-ch/2,width:cw,height:ch,padding:u(36),display:'flex',flexDirection:'column',gap:u(18)});
+  const hdr=el(card,'',{display:'flex',alignItems:'center',gap:u(16)});
+  const icWrap=el(hdr,'solid-glass-pill',{width:u(58),height:u(58),display:'grid',placeItems:'center',flexShrink:0});
+  if(window.renderIcon)icWrap.innerHTML=window.renderIcon(sc.icon||'trending-up',{lib:sc.iconLib||'feather',size:Math.round(u(30)),color:PLAN._theme.hi||'#38bdf8',strokeWidth:2.2});
+  el(hdr,'',{fontSize:u(36),fontWeight:700,color:'#f8fafc',letterSpacing:'-.01em'},sc.title||'');
+  const chartBox=el(card,'',{flex:1,display:'flex',alignItems:'center',justifyContent:'center'});
+  if(window.renderChart){
+    window.renderChart(chartBox,{lib:sc.chartLib||'chartjs',type:sc.chartType||'area',labels:sc.labels||['১','২','৩','৪','৫'],values:sc.values||(sc.down?[90,72,58,36,20]:[15,28,35,62,95]),color:sc.down?'#f43f5e':(PLAN._theme.hi||'#38bdf8'),width:Math.round(cw-u(76)),height:Math.round(ch-u(150))});
+  }
+  sfx(sc.start+.08,'whoosh',.65);sfx(sc.start+.28,'glint',.8);
+  return{dark:true,behind:front,front,draw(t){
+    if(sh)sh.draw(t-sc.start);
+    const p=E.back(prog(t,sc.start+.05,.55),.85);
+    card.style.opacity=prog(t,sc.start+.05,.22);
+    card.style.transform=`translateY(${u(48)*(1-p)}px) scale(${lerp(.94,1,p)})`;
+  }}
+}
+
+const SCENES={talk,photo,plain,grid,props,map:mapScene,phone,cta,blueprint,glasschart};

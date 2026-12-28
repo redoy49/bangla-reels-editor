@@ -169,6 +169,11 @@ while k < N and style == "kinetic":
     seen = sum(x["end"] - x["start"] for x in S if x["type"] == "talk"); force = gr >= 2 or (gr >= 1 and seen < .44 * s0 and not re.search(r"20[2-9]\d|২০[২-৯][০-৯]", f["txt"]))
     if f["cta"] and photos and not force: sc = {"type": "cta", "start": s0, "end": s1, "post": {"name": a.topic.title()[:22] or "Your Page", "image": photos[-1]}, "captions": [cap(f, .72, k)]}; S.append(sc); log_.append((sc, "call to action")); gr += 1; k += 1; continue
     if f["country"] and home and d > 1.3 and not force: sc = {"type": "map", "start": s0, "end": s1, "from": home, "to": f["country"], "captions": [cap(f, .72, k)]}; S.append(sc); log_.append((sc, f"a place: {f['country']}")); gr += 1; k += 1; continue
+    if any(x in f["props"] for x in ("chart", "chartdown")) and not force and d > 1.1:
+        down = "chartdown" in f["props"]
+        lbls = ["১", "২", "৩", "৪", "৫"] if _dig == "bn" else ["1", "2", "3", "4", "5"]
+        sc = {"type": "glasschart", "start": s0, "end": s1, "glass": "liquid" if gr % 2 else "solid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "chartLib": "chartjs", "chartType": "area", "down": down, "title": show(f["hero"]), "labels": lbls, "captions": [cap(f, .16, k)]}
+        S.append(sc); log_.append((sc, "auto Solid/Liquid Glass chart + Feather icon")); gr += 1; k += 1; continue
     if f["props"] and not force and not f["weak"] and d > .95:
         # neighbouring short phrases with their own ideas become one list scene
         run_ = [k]
