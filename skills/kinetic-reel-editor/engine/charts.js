@@ -1,7 +1,7 @@
 'use strict';
 /* Unified Chart Helper for browser-rendered 9:16 reels (vanilla JS — no React required).
    Supported libs: 'chartjs' (default), 'echarts', 'lightweight', 'd3', 'g2', 'frappe'. */
-window.CHART_LIBS = ['chartjs', 'echarts', 'lightweight', 'd3', 'g2', 'frappe'];
+window.CHART_LIBS = ['chartjs', 'echarts', 'highcharts', 'lightweight', 'd3', 'g2', 'frappe'];
 
 window.renderChart = function (el, cfg) {
   cfg = cfg || {};
@@ -36,6 +36,20 @@ window.renderChart = function (el, cfg) {
           y: { ticks: { color: '#cbd5e1', font: { size: 22 } }, grid: { color: 'rgba(255,255,255,0.08)' } }
         }
       }
+    });
+  }
+
+  if (lib === 'highcharts' && window.Highcharts) {
+    el.style.width = (cfg.width || 860) + 'px';
+    el.style.height = (cfg.height || 520) + 'px';
+    return window.Highcharts.chart(el, {
+      chart: { type: type === 'area' ? 'areaspline' : (type === 'bar' ? 'column' : 'spline'), backgroundColor: 'transparent', animation: false },
+      title: { text: title, style: { color: '#fff', fontSize: '26px' } },
+      credits: { enabled: false },
+      legend: { enabled: false },
+      xAxis: { categories: labels, labels: { style: { color: '#cbd5e1', fontSize: '20px' } } },
+      yAxis: { title: { text: null }, gridLineColor: 'rgba(255,255,255,0.08)', labels: { style: { color: '#cbd5e1', fontSize: '20px' } } },
+      series: [{ name: title || 'Value', data: values, color: color, animation: false }]
     });
   }
 

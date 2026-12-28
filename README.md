@@ -130,15 +130,19 @@ python3 scripts/sounds.py add path/to/folder
 
 The editor prefers sounds from your folder and falls back to the bundled set when something is missing. Name files after what they sound like, such as `Soft Air Whoosh.mp3`.
 
-### Charts and icons
+### Charts, icons, motion, shaders, and glass UI
 
 Icons are bundled in `engine/vendor/icons/` with `engine/icons.js`: **Feather Icons** (`feather`) is the default, and **Lucide Icons** (`lucide`) is included as an expanded fallback.
 
-Six vanilla JS chart libraries are bundled in `engine/vendor/charts/` with `engine/charts.js` (`renderChart(el, { lib, type, labels, values, color })`): `chartjs` (default), `echarts`, `lightweight` (TradingView), `d3`, `g2`, and `frappe`. Three repos cannot run directly in a plain Playwright/Chromium engine: `MPAndroidChart` (Java/Android), `recharts` (React-only), and `visx` (React-only).
+Seven vanilla JS chart libraries are bundled in `engine/vendor/charts/` with `engine/charts.js` (`renderChart(el, { lib, type, labels, values, color })`): `chartjs` (default), `echarts`, `highcharts` (note: check Highcharts license for commercial products), `lightweight` (TradingView), `d3`, `g2`, and `frappe`.
+
+Motion and 3D libraries are bundled in `engine/vendor/motion/`: **GSAP** (`gsap.min.js`), **Anime.js** (`anime.min.js`), and **Three.js** (`three.min.js`).
+
+**Solid Glass & Liquid Glass** styling lives in `engine/glass.css` (`.solid-glass`, `.solid-glass-strong`, `.liquid-glass`, `.solid-glass-pill`), and deterministic WebGL ambient shader backgrounds live in `engine/shader.js` (`createShaderBg`).
 
 ### Caption modes
 
-Both modes stay available: the default `kinetic` gradient look and the optional `cinema` gold shimmer sweep (`"shimmer": true` on a caption, or `"look": "cinema"` in `plan.json`).
+Both modes stay available: the default `kinetic` gradient look and the optional `cinema` gold shimmer sweep (`"shimmer": true` on a caption, or `"look": "cinema"` in `plan.json`, using `SolaimanLipi` with `TiroBangla` fallback).
 
 ### Text-to-speech (optional)
 

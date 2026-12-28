@@ -35,6 +35,6 @@ html,body{background:#000;overflow:hidden}
 .cap.dark.alert.inkalert .ink{background-image:linear-gradient(180deg,#fff,#d9dedb 80%)}
 
 /* cinema shimmer mode (optional, keeps default kinetic mode intact) */
-.cap.cinema .ink{font-family:'NotoSerifBengali','SolaimanLipi',serif;background-image:linear-gradient(108deg,transparent 35%,rgba(255,255,255,.92) 48%,transparent 61%),linear-gradient(180deg,#FFFDF3 10%,#FFE7A6 38%,#FFC24A 68%,#C97D10 95%)!important;background-size:240% 100%,100% 100%;animation:kreShimmer 1.1s ease-out 1 both}
+.cap.cinema .ink{font-family:'SolaimanLipi','TiroBangla',serif;font-weight:700;background-image:linear-gradient(108deg,transparent 35%,rgba(255,255,255,.92) 48%,transparent 61%),linear-gradient(180deg,#FFFDF3 10%,#FFE7A6 38%,#FFC24A 68%,#C97D10 95%)!important;background-size:240% 100%,100% 100%;animation:kreShimmer 1.1s ease-out 1 both}
 .cap.cinema .hero{filter:drop-shadow(0 calc(6*var(--u)) calc(8*var(--u)) rgba(20,5,12,.6)) drop-shadow(0 calc(16*var(--u)) calc(30*var(--u)) rgba(0,0,0,.5))}
 @keyframes kreShimmer{from{background-position:120% 0,0 0}to{background-position:-60% 0,0 0}}

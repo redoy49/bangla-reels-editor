@@ -1,0 +1,73 @@
+/* Solid Glass & Liquid Glass Design System (pure CSS — zero React/Tailwind required).
+   Use .solid-glass for crisp, structured dark panels; .liquid-glass for glossy translucent depth. */
+
+:root {
+  --sg-bg: rgba(18, 22, 32, 0.72);
+  --sg-bg-strong: rgba(14, 17, 26, 0.88);
+  --sg-border: rgba(255, 255, 255, 0.14);
+  --sg-highlight: rgba(255, 255, 255, 0.34);
+  --sg-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.32);
+  --lg-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0.12));
+  --lg-border: rgba(255, 255, 255, 0.38);
+}
+
+.solid-glass {
+  background: var(--sg-bg);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  border: 1px solid var(--sg-border);
+  border-top-color: var(--sg-highlight);
+  box-shadow:
+    var(--sg-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  border-radius: calc(24 * var(--u));
+  color: #f8fafc;
+}
+
+.solid-glass-strong {
+  background: var(--sg-bg-strong);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 30px 72px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -18px 36px rgba(255, 255, 255, 0.04);
+  border-radius: calc(28 * var(--u));
+  color: #ffffff;
+}
+
+.liquid-glass {
+  position: relative;
+  overflow: hidden;
+  background: var(--lg-bg);
+  backdrop-filter: blur(26px) saturate(1.65) brightness(1.06);
+  -webkit-backdrop-filter: blur(26px) saturate(1.65) brightness(1.06);
+  border: 1.5px solid var(--lg-border);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.42),
+    inset 0 2px 2px rgba(255, 255, 255, 0.62),
+    inset 0 -14px 28px rgba(255, 255, 255, 0.09);
+  border-radius: calc(32 * var(--u));
+  color: #ffffff;
+}
+
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 70% at 15% 0%, rgba(255, 255, 255, 0.28), transparent 55%);
+}
+
+.solid-glass-pill {
+  background: rgba(15, 20, 30, 0.78);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
