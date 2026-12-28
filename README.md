@@ -175,6 +175,7 @@ flowchart LR
 | [director.md](skills/kinetic-reel-editor/references/director.md) | Editing rhythm and scene choices |
 | [styles.md](skills/kinetic-reel-editor/references/styles.md) | Style rules and graphics |
 | [plan-format.md](skills/kinetic-reel-editor/references/plan-format.md) | Full reference for scenes, captions, and font presets |
+| [shot-recipes/INDEX.md](skills/kinetic-reel-editor/references/shot-recipes/INDEX.md) | 124 categorized shot and motion recipe cards (10 categories) |
 | [annotated-plan.json](skills/kinetic-reel-editor/examples/annotated-plan.json) | Sample edit plan |
 
 ## Notes
