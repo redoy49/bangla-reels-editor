@@ -23,8 +23,26 @@ def serve():
     s = Q(("127.0.0.1", 0), Hd); threading.Thread(target=s.serve_forever, daemon=True).start(); return f"http://127.0.0.1:{s.server_port}"
 url = lambda p: "/" + urllib.parse.quote(os.path.realpath(p).replace(os.sep, "/").lstrip("/"))
 
-GRADE = "eq=contrast=1.07:saturation=1.14:brightness=0.012,unsharp=5:5:0.35"
+GRADE = "curves=m='0/0 0.08/0.03 0.25/0.26 0.50/0.55 0.75/0.82 0.92/0.97 1/1',eq=saturation=1.13:gamma=1.05,colorbalance=rs=-0.02:bs=0.025:rm=-0.01:bm=0.01:rh=0.0:bh=0.01,unsharp=5:5:0.42"
+GRADE_PRESETS = {
+    "clean": GRADE,
+    "neutral": "curves=m='0/0 0.08/0.035 0.25/0.27 0.50/0.56 0.75/0.82 0.92/0.97 1/1',eq=saturation=1.10:gamma=1.05,colorbalance=rs=-0.03:bs=0.035:rm=-0.025:bm=0.025:rh=-0.01:bh=0.02,unsharp=5:5:0.42",
+    "warm": "curves=m='0/0 0.08/0.02 0.25/0.22 0.50/0.54 0.75/0.82 0.92/0.97 1/1',eq=saturation=1.22:gamma=1.04,colorbalance=rs=-0.02:bs=0.03:rm=0.02:gm=0.0:bm=-0.01:rh=0.02:bh=-0.01,unsharp=5:5:0.45",
+    "cinema": "curves=m='0/0.02 0.12/0.04 0.30/0.24 0.52/0.52 0.78/0.80 1/0.96',eq=saturation=1.15:contrast=1.04,colorbalance=rs=-0.04:gs=0.01:bs=0.05:rm=0.03:gm=0.01:bm=-0.02:rh=0.03:bh=-0.02,unsharp=5:5:0.4",
+    "classic": "eq=contrast=1.07:saturation=1.14:brightness=0.012,unsharp=5:5:0.35",
+}
 GRADES = {"neon": "eq=contrast=1.12:saturation=1.06:brightness=-0.01,colorbalance=rs=-.03:bs=.07:bm=.04,unsharp=5:5:0.45", "glow": "eq=contrast=1.10:saturation=1.24:brightness=0.02,unsharp=5:5:0.45", "canvas": "eq=contrast=1.10:saturation=1.12:brightness=0.0,unsharp=5:5:0.45", "aqua": "eq=contrast=1.05:saturation=0.86:brightness=0.035,colorbalance=rs=-.05:gs=.01:bs=.04:rm=-.02:bm=.02:rh=-.03:bh=.03,unsharp=5:5:0.5", "studio": "eq=contrast=1.15:saturation=0.94:brightness=-0.015,unsharp=5:5:0.55"}
+def resolve_grade(g, style, base):
+    if g in ("auto", None): return GRADES.get(style, GRADE)
+    if g in ("none", False): return None
+    if isinstance(g, str):
+        if g in GRADE_PRESETS: return GRADE_PRESETS[g]
+        if g.lower().endswith((".cube", ".3dl")):
+            p = g if os.path.isabs(g) else os.path.join(base, g)
+            if not os.path.isfile(p): die(f"LUT file not found: {p}")
+            esc = p.replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+            return f"lut3d='{esc}'"
+    return g
 MATTE_STYLES = ("neon", "canvas", "studio", "aqua")
 def prep_source(P, base, work):
     """apply clips + crop + grade once, then keep only the frames the talk scenes need"""
@@ -32,8 +50,9 @@ def prep_source(P, base, work):
     if not src: P["_nframes"] = 1; return
     src = os.path.join(base, src); I = probe(src); clips = P.get("clips") or [[0, I["duration"]]]; P["_dur"] = sum((c["out"] - c["in"]) if isinstance(c, dict) else c[1] - c[0] for c in clips)
     if "width" not in I: P["_nframes"] = 1
-    key = sha(src, os.path.getmtime(src), clips, W, H, fps, P.get("grade"), P.get("crop"), *([P["style"]] if P.get("style", "kinetic") != "kinetic" else [])); mp4 = f"{work}/base_{key}.mp4"; P["_key"] = key
-    g = P.get("grade", "auto"); g = GRADES.get(P.get("style"), GRADE) if g == "auto" else (None if g in ("none", False) else g)
+    g = resolve_grade(P.get("grade", "auto"), P.get("style"), base)
+    lut_m = os.path.getmtime(p_lut) if isinstance(P.get("grade"), str) and P["grade"].lower().endswith((".cube", ".3dl")) and os.path.isfile(p_lut := (P["grade"] if os.path.isabs(P["grade"]) else os.path.join(base, P["grade"]))) else 0
+    key = sha(src, os.path.getmtime(src), clips, W, H, fps, g, lut_m, P.get("crop"), *([P["style"]] if P.get("style", "kinetic") != "kinetic" else [])); mp4 = f"{work}/base_{key}.mp4"; P["_key"] = key
     if not os.path.exists(mp4) and "width" in I:
         log("preparing footage ..."); f = []; n = len(clips); d = P.get("crop") or {}; at = 0; ext = []
         for i, c in enumerate(clips):

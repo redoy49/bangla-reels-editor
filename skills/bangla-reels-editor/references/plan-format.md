@@ -23,7 +23,7 @@ Top level · Common scene fields · Captions · Elements · Scenes: talk, photo,
 Only `scenes` is required (plus `source` for `talk`). Optional extras:
 - A clip can be `{"in": 7, "out": 15.4, "cx": 0.4, "zoom": 1.15}` to reframe just that part. Split `clips` at camera cuts and give each its own `cx`; for a speaker who looks sideways, leave space on the side they face.
 - `"fit": 0.82, "headTop": 0.05` on a clip shows more of the frame and grows the background above the head, for shots with no headroom. Needs landscape footage. Use it only on shots with a headline at the top, whose dark gradient covers the grown area. `headTop` comes from the analysis.
-- `grade`: `"auto"`, `"none"` or an ffmpeg filter string. `denoise`: true or false.
+- `grade`: `"auto"` (uses `clean` S-curve preset for `kinetic`, or style-specific look for matte styles), a named preset (`"clean"`, `"neutral"`, `"warm"`, `"cinema"`, `"classic"`), a Rec.709/sRGB `.cube`/`.3dl` LUT path (`lut3d`), `"none"`, or a raw ffmpeg filter string. `denoise`: `"light"` (default), `"full"`, or `"off"`.
 - `theme.accent`: `auto`, a colour name or a hex value. `theme.mode`: `light` or `dark`. `theme.topic` and `theme.logo` guide `auto`. Exact overrides: `hi`, `lo` (text gradient on graphics), `fhi`, `flo` (on footage), `band`, `bg1`, `bg2`, `bg3`, `pill`, `alertPill`. `recolorProps: false` keeps props green.
 - `music`: `"none"`, or `{"file": "song.mp3", "from": 12}`.
 - `voiceover`: an audio file when there is no source video. `font`: a bundled Bangla preset (`"solaimanlipi"` default, `"noto-sans"`, `"noto-serif"`, `"tiro-bangla"`, `"anek"`), a `.ttf` path, or `{"hero": "x.ttf", "heroWeight": 800}`.
