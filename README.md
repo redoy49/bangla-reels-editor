@@ -120,7 +120,7 @@ $env:GEMINI_API_KEY="your_gemini_key"
 python3 scripts/reel.py video.mp4 --lang bn --style auto --out job
 ```
 
-Leave out `--render` to inspect `job/words.txt` and `job/sheet.jpg` first, then run `python3 scripts/render.py job/plan.json job/final.mp4` once the transcript and scenes look right (or pass `--render` to go straight to MP4).
+Leave out `--render` to follow the Storyboard-first workflow: inspect `job/words.txt`, `job/plan.json`, and `job/sheet.jpg` first, then run `python3 scripts/render.py job/plan.json job/final.mp4` once the transcript and storyboard look right.
 
 ### Faceless mode (script to reel, no camera needed)
 
@@ -164,8 +164,9 @@ python3 scripts/cutout.py product.jpg product.png --model birefnet
 - Motion and 3D (`engine/vendor/motion/`): GSAP, Anime.js, Motion, Animate.css, and Three.js.
 - WebGL shaders (`engine/shader.js`): deterministic ambient backgrounds via `createShaderBg`.
 - Shot recipes (`skills/bangla-reels-editor/references/shot-recipes/INDEX.md`): 124 categorized shot cards across 10 folders.
-- Auto glass chart scene (`glasschart`): `direct.py` automatically creates a Solid or Liquid Glass chart card with a Feather icon whenever the speaker talks about growth, sales, or decline.
+- Auto glass chart scene (`glasschart`): `direct.py` automatically creates a Solid or Liquid Glass chart card with a Feather icon and smooth left-to-right reveal animation whenever the speaker talks about growth, sales, or decline.
 - Vendor libraries (`geo`, icons, charts, motion, `three`, `animate`) load on demand inside `render.py` based on what the plan uses, keeping normal talking-reel startup light. Pass `"libs": ["gsap", "three"]` in `plan.json` for custom scenes.
+- Transcript checks (`review.py`): flags duplicate consecutive words, trailing Bengali halants (`্`), repeated characters, and mixed Bangla/English digits as non-blocking `CONSIDER` tips before you render.
 
 ## Reference files
 
@@ -183,4 +184,6 @@ python3 scripts/cutout.py product.jpg product.png --model birefnet
 - On a CPU-only machine, use `--whisper-model small` for faster transcription and `cutout.py --model isnet` for lighter background removal.
 - Speech recognition still makes mistakes on Bangla names, numbers, and prices. Review `words.txt` before rendering the final clip.
 - Rendering takes around 5 minutes per minute of video on a two-core CPU.
-- Default output is 1080x1920 at 30 fps. Pass `--size` for landscape or square cuts.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists bundled fonts, icons, chart libs, motion/3D libraries, shot recipes, and first-run downloads.
+- Default output is 1080x1920 at 30 fps. Pass `--size` for landscape or square cuts, and `--denoise off` on `render.py` if your microphone audio is already clean.
+- Set `BRE_CACHE` if you want downloaded models and custom sound packs stored somewhere other than `~/.cache/bangla-reels-editor` (an existing `~/.cache/kinetic-reel-editor` is reused automatically).
