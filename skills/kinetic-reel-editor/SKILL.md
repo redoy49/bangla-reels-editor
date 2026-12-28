@@ -63,10 +63,38 @@ Tell the user the colour you chose and why, what you corrected, and anything you
 
 1. **The voice drives everything.** Hero words appear when they are spoken, up to 0.1 s early, never late.
 2. **1-3 big words per caption**: the ones to remember. Little words go small in `lead` and `tail`. In `kinetic` never caption everything; the other styles do show nearly every word.
-3. **New picture every 1.5-4 seconds**, about half speaker, half graphics. Leave one or two shots without text.
-4. **Pictures match meaning**, and negatives look negative: red, dust, slam.
-5. (kinetic) **Special animations stay special.** `rise` is the default; use `letters`, `slam`, `wipe` or `count` on about one headline in three.
-6. **Sound is automatic.** Every word, object and transition gets the best match from 61 bundled sounds, chosen for the style. A few emphasised words get their own (money, photo, comment, wrong). If the user has a folder of their own sound effects, run `python3 SKILL/scripts/sounds.py add FOLDER` once: those are used first and the library fills the gaps. `sounds.py list STYLE` shows the choices; change them with `sounds` in the plan.
+3. **One main style per reel.** Never mix all styles, charts, or animation engines in a single video (`kinetic` + optional `cinema` gold shimmer `"shimmer": true` works cleanly).
+4. **Visual change every 3-5 seconds (no caption-only half).** Alternate speaker, zoom, props, charts, or glass cards; leave one or two brief beats without text so the face can breathe.
+5. **One idea on screen at a time.** Never place a giant card/icon competing directly next to a giant headline.
+6. **Never cover the speaker's face.** Keep `orb`/white-flash transitions disabled (`leak`, `zoom`, `slide`, `cut` are the safe defaults).
+7. **Bangla typography & digits.** Default Bangla font is **`SolaimanLipi`** (Regular + Bold); alternatives: `noto-sans`, `noto-serif`, `tiro-bangla`, `anek`. Never split Bengali conjuncts with `letters` animation (`rise`/`wipe` only). Use `--digits auto|bn|en` (`bn` for stories, `en` for tech/stats).
+8. **Sound is automatic.** Every word, object and transition gets the best match from 61 bundled sounds, chosen for the style. A few emphasised words get their own (money, photo, comment, wrong). If the user has a folder of their own sound effects, run `python3 SKILL/scripts/sounds.py add FOLDER` once: those are used first and the library fills the gaps. `sounds.py list STYLE` shows the choices; change them with `sounds` in the plan.
+9. **Easy one-line revisions.** Accept plain requests (e.g. "add a growth chart at 20s", "add gold shimmer to hero words") and adjust only that spot without rebuilding the whole look.
+
+## Adaptive Video Playbook (pick per raw video)
+
+Every raw video is different. Match the style and optional toolbox to what the speaker is actually doing:
+
+| Raw video type | Recommended combo |
+| --- | --- |
+| **Story / Motivation / Podcast** | `kinetic` or optional `cinema` gold shimmer (`"shimmer": true`), light zoom, minimal cards |
+| **Product / E-commerce / Ad** | `cutout.py --model birefnet` product cutout + **Liquid Glass** card + `Feather` icons + CTA |
+| **Business / Finance / Marketing** | Clean chart (`chartjs`, `highcharts`, or `lightweight`) + count-up numbers (`--digits en` or `bn`) |
+| **Tutorial / Tips / Course (3-5 points)** | **Solid Glass** list/step cards + `studio`/`canvas`/`aqua` + `GSAP` or `Motion` entrance |
+| **Vlog / Food / Travel / Event** | `glow` style, natural colour, minimal text, map route (`d3-geo`) when places are mentioned |
+| **Faceless (script only, no camera)** | `tts.py` (`edge-tts` free, or `eleven_v4` / `gemini-3.8-flash-tts`) + full-screen scenes + `Three.js` / `shader.js` |
+
+## Modern Toolbox (built-in, use only when helpful)
+
+- **Speech-to-Text (`analyze.py`):** `--stt faster-whisper` (default offline, `--whisper-model turbo`), `--stt elevenlabs` (`scribe_v3`), `--stt google` (`gemini-transcribe-1`).
+- **Text-to-Speech (`tts.py`):** `--provider edge` (default free `bn-BD-PradeepNeural` / `bn-BD-NabanitaNeural` + `--srt`), `--provider elevenlabs` (`eleven_v4`), `--provider google` (`gemini-3.8-flash-tts`).
+- **Solid Glass & Liquid Glass UI (`engine/glass.css`):** First-priority glass classes for cards, badges, and panels: `.solid-glass`, `.solid-glass-strong`, `.liquid-glass`, `.solid-glass-pill`.
+- **Icons (`engine/icons.js`):** **Feather Icons** by default (`feather`), with **Lucide Icons** (`lucide`) as expanded fallback via `renderIcon(name, { lib, size, color })`.
+- **Charts (`engine/charts.js`):** `chartjs` (default), `echarts`, `highcharts`, `lightweight` (TradingView), `d3`, `g2`, `frappe` via `renderChart(el, { lib, type, labels, values, color })`.
+- **Motion, 3D & Shaders (`engine/vendor/motion/`, `engine/shader.js`):** `GSAP`, `Anime.js`, `Motion`, `Animate.css`, `Three.js`, and deterministic WebGL `createShaderBg(canvas, opts)`.
+- **Shot Recipes (`references/shot-recipes/INDEX.md`):** 124 categorized shot and motion recipe cards across 10 folders (`opening`, `typography`, `ui-entrance`, `camera`, `data`, `interaction`, `transition`, `rhythm`, `effects`, `outro`).
+- **Object Cutout (`scripts/cutout.py`):** `--model birefnet` (default, sharp hair/glass edges) or `--model isnet` (lighter CPU fallback).
+- **Faceless Mode (`scripts/reel.py`):** Run with `--script script.txt --tts edge` or `--voiceover voice.wav --srt voice.srt` (no raw video required).
 
 ## Colour
 
