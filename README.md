@@ -136,7 +136,7 @@ Icons are bundled in `engine/vendor/icons/` with `engine/icons.js`: **Feather Ic
 
 Seven vanilla JS chart libraries are bundled in `engine/vendor/charts/` with `engine/charts.js` (`renderChart(el, { lib, type, labels, values, color })`): `chartjs` (default), `echarts`, `highcharts` (note: check Highcharts license for commercial products), `lightweight` (TradingView), `d3`, `g2`, and `frappe`.
 
-Motion and 3D libraries are bundled in `engine/vendor/motion/`: **GSAP** (`gsap.min.js`), **Anime.js** (`anime.min.js`), and **Three.js** (`three.min.js`).
+Motion and 3D libraries are bundled in `engine/vendor/motion/`: **GSAP** (`gsap.min.js`), **Anime.js** (`anime.min.js`), **Motion** (`motion.js`), **Animate.css** (`animate.min.css`), and **Three.js** (`three.min.js`).
 
 **Solid Glass & Liquid Glass** styling lives in `engine/glass.css` (`.solid-glass`, `.solid-glass-strong`, `.liquid-glass`, `.solid-glass-pill`), and deterministic WebGL ambient shader backgrounds live in `engine/shader.js` (`createShaderBg`).
 
