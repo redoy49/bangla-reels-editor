@@ -76,22 +76,16 @@ def probe(path):
         o.update(width=w, height=h, fps=n / max(d, 1), hdr=v.get("color_transfer") in ("smpte2084", "arib-std-b67"))
     return o
 
-GF = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
-ANEK = {k: (f"anek{k}", f"Anek{n}%5Bwdth,wght%5D.ttf") for k, n in dict(devanagari="Devanagari", tamil="Tamil", telugu="Telugu", gujarati="Gujarati", gurmukhi="Gurmukhi", kannada="Kannada", malayalam="Malayalam", odia="Odia").items()}
-SCRIPTS = [("bengali", r"[\u0980-\u09ff]"), ("devanagari", r"[\u0900-\u097f]"), ("gurmukhi", r"[\u0a00-\u0a7f]"), ("gujarati", r"[\u0a80-\u0aff]"), ("odia", r"[\u0b00-\u0b7f]"), ("tamil", r"[\u0b80-\u0bff]"), ("telugu", r"[\u0c00-\u0c7f]"), ("kannada", r"[\u0c80-\u0cff]"), ("malayalam", r"[\u0d00-\u0d7f]"),
-           ("arabic", r"[\u0600-\u06ff\u0750-\u077f]"), ("thai", r"[\u0e00-\u0e7f]"), ("japanese", r"[\u3040-\u30ff]"), ("korean", r"[\uac00-\ud7af]"), ("chinese", r"[\u4e00-\u9fff]"), ("cyrillic", r"[\u0400-\u04ff\u0370-\u03ff]")]
-OTHER = {"arabic": "cairo/Cairo%5Bslnt,wght%5D.ttf", "thai": "notosansthai/NotoSansThai%5Bwdth,wght%5D.ttf", "japanese": "notosansjp/NotoSansJP%5Bwght%5D.ttf", "korean": "notosanskr/NotoSansKR%5Bwght%5D.ttf", "chinese": "notosanssc/NotoSansSC%5Bwght%5D.ttf", "cyrillic": "onest/Onest%5Bwght%5D.ttf"}
-
 BANGLA_FONTS = {
+    "solaimanlipi": ("SolaimanLipi", 700, 400),
     "noto-sans": ("NotoSansBengali", 700, 400),
     "noto-serif": ("NotoSerifBengali", 700, 400),
     "tiro-bangla": ("TiroBangla", 400, 400),
-    "solaimanlipi": ("SolaimanLipi", 700, 400),
     "anek": ("KRE", 720, 430),
 }
 STYLE_FONTS = [("Montserrat", "Montserrat.ttf", "100 900", {}), ("Anybody", "Anybody.ttf", "100 900", {"stretch": "50% 150%"}), ("InterI", "Inter-Italic.ttf", "100 900", {"style": "italic"}), ("ArimoI", "Arimo-Italic.ttf", "400 700", {"style": "italic"}), ("BarlowC", "BarlowCondensed-Bold.ttf", "700", {}), ("Jost", "Jost.ttf", "100 900", {}), ("Pinyon", "PinyonScript-Regular.ttf", "400", {}), ("Allura", "Allura-Regular.ttf", "400", {})]
 def pick_fonts(text, custom=None):
-    """bundled Bangla fonts (SolaimanLipi default with Regular+Bold, Noto Sans Bengali, Noto Serif Bengali, Tiro Bangla, Anek Bangla); sibling fonts are fetched for other scripts"""
+    """bundled Bangla + English fonts only (SolaimanLipi default with Regular+Bold, Noto Sans Bengali, Noto Serif Bengali, Tiro Bangla, Anek Bangla)"""
     b = os.path.join(SKILL, "assets/fonts/")
     bangla_faces = [
         {"family": "SolaimanLipi", "file": b + "SolaimanLipi.ttf", "weight": "400"},
@@ -103,13 +97,6 @@ def pick_fonts(text, custom=None):
     ]
     faces = bangla_faces + [{"family": "Inter", "file": b + "Inter.ttf", "weight": "100 900"}] + [{"family": n, "file": b + f, "weight": w, **x} for n, f, w, x in STYLE_FONTS]
     fam = ["SolaimanLipi", "NotoSansBengali", "KRE"]; hw, lw = 700, 400
-    found = [s for s, rx in SCRIPTS if s != "bengali" and re.search(rx, text)]
-    if "japanese" in found: found = [f for f in found if f != "chinese"]
-    for s in found:
-        url = GF + ("/".join(ANEK[s]) if s in ANEK else OTHER[s])
-        f = fetch(url, "fonts/" + re.sub(r"%5B.*?%5D", "", os.path.basename(url)))
-        faces.append({"family": "KRE-" + s, "file": f, "weight": "100 900"}); fam.insert(0, "KRE-" + s) if s not in ("chinese", "japanese", "korean") else fam.append("KRE-" + s)
-        if s in ("arabic", "chinese", "japanese", "korean", "cyrillic"): hw = 780
     if custom:
         if isinstance(custom, str) and custom.lower() in BANGLA_FONTS:
             fn, hw, lw = BANGLA_FONTS[custom.lower()]
