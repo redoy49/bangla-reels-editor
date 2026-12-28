@@ -82,12 +82,27 @@ SCRIPTS = [("bengali", r"[\u0980-\u09ff]"), ("devanagari", r"[\u0900-\u097f]"), 
            ("arabic", r"[\u0600-\u06ff\u0750-\u077f]"), ("thai", r"[\u0e00-\u0e7f]"), ("japanese", r"[\u3040-\u30ff]"), ("korean", r"[\uac00-\ud7af]"), ("chinese", r"[\u4e00-\u9fff]"), ("cyrillic", r"[\u0400-\u04ff\u0370-\u03ff]")]
 OTHER = {"arabic": "cairo/Cairo%5Bslnt,wght%5D.ttf", "thai": "notosansthai/NotoSansThai%5Bwdth,wght%5D.ttf", "japanese": "notosansjp/NotoSansJP%5Bwght%5D.ttf", "korean": "notosanskr/NotoSansKR%5Bwght%5D.ttf", "chinese": "notosanssc/NotoSansSC%5Bwght%5D.ttf", "cyrillic": "onest/Onest%5Bwght%5D.ttf"}
 
+BANGLA_FONTS = {
+    "noto-sans": ("NotoSansBengali", 700, 400),
+    "noto-serif": ("NotoSerifBengali", 700, 400),
+    "tiro-bangla": ("TiroBangla", 400, 400),
+    "solaimanlipi": ("SolaimanLipi", 700, 400),
+    "anek": ("KRE", 720, 430),
+}
 STYLE_FONTS = [("Montserrat", "Montserrat.ttf", "100 900", {}), ("Anybody", "Anybody.ttf", "100 900", {"stretch": "50% 150%"}), ("InterI", "Inter-Italic.ttf", "100 900", {"style": "italic"}), ("ArimoI", "Arimo-Italic.ttf", "400 700", {"style": "italic"}), ("BarlowC", "BarlowCondensed-Bold.ttf", "700", {}), ("Jost", "Jost.ttf", "100 900", {}), ("Pinyon", "PinyonScript-Regular.ttf", "400", {}), ("Allura", "Allura-Regular.ttf", "400", {})]
 def pick_fonts(text, custom=None):
-    """bundled Anek Bangla covers Bangla + Latin; sibling fonts are fetched for other scripts"""
+    """bundled Bangla fonts (Noto Sans Bengali default, Noto Serif Bengali, Tiro Bangla, SolaimanLipi, Anek Bangla); sibling fonts are fetched for other scripts"""
     b = os.path.join(SKILL, "assets/fonts/")
-    faces = [{"family": "KRE", "file": b + "AnekBangla.ttf", "weight": "100 800", "stretch": "75% 125%"}, {"family": "Inter", "file": b + "Inter.ttf", "weight": "100 900"}] + [{"family": n, "file": b + f, "weight": w, **x} for n, f, w, x in STYLE_FONTS]
-    fam = ["KRE"]; hw, lw = 720, 430
+    bangla_faces = [
+        {"family": "NotoSansBengali", "file": b + "NotoSansBengali.ttf", "weight": "100 900", "stretch": "62.5% 100%"},
+        {"family": "NotoSerifBengali", "file": b + "NotoSerifBengali.ttf", "weight": "100 900", "stretch": "62.5% 100%"},
+        {"family": "TiroBangla", "file": b + "TiroBangla-Regular.ttf", "weight": "400"},
+        {"family": "SolaimanLipi", "file": b + "SolaimanLipi.ttf", "weight": "400"},
+        {"family": "SolaimanLipi", "file": b + "SolaimanLipi-Bold.ttf", "weight": "700"},
+        {"family": "KRE", "file": b + "AnekBangla.ttf", "weight": "100 800", "stretch": "75% 125%"},
+    ]
+    faces = bangla_faces + [{"family": "Inter", "file": b + "Inter.ttf", "weight": "100 900"}] + [{"family": n, "file": b + f, "weight": w, **x} for n, f, w, x in STYLE_FONTS]
+    fam = ["NotoSansBengali", "KRE"]; hw, lw = 700, 400
     found = [s for s, rx in SCRIPTS if s != "bengali" and re.search(rx, text)]
     if "japanese" in found: found = [f for f in found if f != "chinese"]
     for s in found:
@@ -96,9 +111,13 @@ def pick_fonts(text, custom=None):
         faces.append({"family": "KRE-" + s, "file": f, "weight": "100 900"}); fam.insert(0, "KRE-" + s) if s not in ("chinese", "japanese", "korean") else fam.append("KRE-" + s)
         if s in ("arabic", "chinese", "japanese", "korean", "cyrillic"): hw = 780
     if custom:
-        if isinstance(custom, str): custom = {"hero": custom}
-        faces.append({"family": "Custom", "file": os.path.abspath(custom["hero"]), "weight": custom.get("weightRange", "100 900")}); fam.insert(0, "Custom")
-        hw = custom.get("heroWeight", hw); lw = custom.get("leadWeight", lw)
+        if isinstance(custom, str) and custom.lower() in BANGLA_FONTS:
+            fn, hw, lw = BANGLA_FONTS[custom.lower()]
+            fam.insert(0, fn)
+        else:
+            if isinstance(custom, str): custom = {"hero": custom}
+            faces.append({"family": "Custom", "file": os.path.abspath(custom["hero"]), "weight": custom.get("weightRange", "100 900")}); fam.insert(0, "Custom")
+            hw = custom.get("heroWeight", hw); lw = custom.get("leadWeight", lw)
     return {"faces": faces, "css": ",".join(f'"{f}"' for f in fam) + ",sans-serif", "heroWeight": hw, "leadWeight": lw}
 
 def sha(*a): return hashlib.sha1(json.dumps(a, sort_keys=True, default=str).encode()).hexdigest()[:12]
