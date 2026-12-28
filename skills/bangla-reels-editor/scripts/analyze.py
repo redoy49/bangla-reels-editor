@@ -172,8 +172,10 @@ def cuts_and_sheet(video, info, out):
     # source damage: fade to black at the end, and flicker (frames that jump away and come straight back)
     Y, BR = np.array(Y), np.array(BR); dmg = {}; L = len(Y); body = np.median(Y); e = L - 1
     if L > 60 and Y[-1] < body * .35:
-        while e > 0 and Y[e] < body * .93: e -= 1
-        if (L - e) / fps < 3: dmg["fadesToBlackFrom"] = round(e / fps, 2)
+        while e > 0 and Y[e] < body * .90: e -= 1
+        if (L - e) / fps < 12:
+            dmg["fadesToBlackFrom"] = round(e / fps, 2)
+            dmg["lastBright"] = round(max(0.0, (e - 2) / fps), 2)
     fl = [k for k in range(2, L - 2) if abs(BR[k] - BR[k - 1]) > .15 and abs(BR[k + 1] - BR[k]) > .15 and abs(BR[k + 1] - BR[k - 1]) < .1]
     g = []
     for k in fl:

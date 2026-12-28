@@ -10,7 +10,14 @@ ISNET_URL = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet
 def flat_key(im):
     h, w = im.shape[:2]; b = np.concatenate([im[:6].reshape(-1, 3), im[-6:].reshape(-1, 3), im[:, :6].reshape(-1, 3), im[:, -6:].reshape(-1, 3)]).astype(int)
     c = np.median(b, 0)
+    # Reject fake PNG checkerboards: subtle gray/white alternating squares have low max-diff from median
+    # but noticeable high-frequency pixel jumps and a bimodal brightness distribution along borders.
+    row_diff = np.abs(np.diff(im[:8].astype(int), axis=1)).max(axis=2)
     if (np.abs(b - c).max(1) < 14).mean() < .93: return None
+    if (row_diff > 10).mean() > 0.015: return None
+    luma = b.mean(axis=1)
+    if np.percentile(luma, 95) - np.percentile(luma, 5) > 10 and (np.abs(b.max(1) - b.min(1)) < 12).mean() > 0.85:
+        return None
     m = np.zeros((h + 2, w + 2), np.uint8); src = im.copy()
     for x in range(0, w, 12):
         for y in (0, h - 1):
@@ -39,9 +46,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("input"); p.add_argument("output")
     p.add_argument("--model", default="birefnet", choices=["birefnet", "isnet"])
+    p.add_argument("--force-model", action="store_true", help="skip flat background keying and always run the ONNX model")
     a = p.parse_args()
     im = cv2.imread(a.input); im is None and die("cannot read " + a.input)
-    mask = flat_key(im); how = "flat background"
+    mask = None if a.force_model else flat_key(im); how = "flat background"
     if mask is None: mask = net(im, a.model); how = f"{a.model} model"
     ys, xs = np.where(mask > 12); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     cv2.imwrite(a.output, np.dstack([im, mask])[y0:y1, x0:x1]); print(f"{a.output}  ({how}, {x1-x0}x{y1-y0})")

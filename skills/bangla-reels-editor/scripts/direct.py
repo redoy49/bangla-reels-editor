@@ -124,12 +124,17 @@ def pickp(c, txt=""):
     return None
 def cap(f, y, k, light=False, depth=False, cta=False):
     c = {"at": round(max(bounds[k], f["ws"][0]["s"] - .02), 2), "y": y}
-    if f["lead"]: c["lead"] = part(f["lead"])
+    if f["lead"]:
+        ld = list(f["lead"])
+        if len(ld) > 1 and clean(ld[0]["w"]).lower() in ("know", "know,"):
+            ld = ld[1:]
+        if ld: c["lead"] = part(ld)
     h = part(f["hero"]); L = len(show(f["hero"])); anim = "rise"
+    has_bn = bool(re.search(r"[\u0980-\u09ff]", show(f["hero"])))
     room = bounds[k + 1] - f["hero"][0]["s"]; year = re.search(r"(19|20)\d\d|(১৯|২০)[০-৯][০-৯]", show(f["hero"]))
     if f["num"] and not year and room > 1.0: anim = "count"; room < 1.5 and h.update(dur=round(room - .65, 2))
     elif f["shock"] and k - sp["slam"] >= 4: anim = "slam"; sp["slam"] = k
-    elif 7 <= L <= 13 and len(f["hero"]) == 1 and k - sp["letters"] >= 4: anim = "letters"; sp["letters"] = k
+    elif not has_bn and 7 <= L <= 13 and len(f["hero"]) == 1 and k - sp["letters"] >= 4: anim = "letters"; sp["letters"] = k
     elif k - sp["wipe"] >= 6 and k > 1: anim = "wipe"; sp["wipe"] = k
     h["anim"] = anim
     if anim == "letters": h["step"] = round(min(.095, .55 / max(4, L)), 3)
@@ -227,7 +232,11 @@ for i, s in enumerate(S[:-1] if style == "kinetic" else []):
     if t == "leak": lt += 1; lt % 3 == 0 and s.update(tint="alt")
     for x, y in (A.get("damage") or {}).get("flicker", []) if not T else []:
         if x - .3 < s["end"] < y + .3 and s["type"] == "talk": s.update(transition="leak", freezeAt=round(x - .06, 2)); e = rnd(min(y, x + .16)); n["start"] = s["end"] = e
-if fade: S[-1]["freezeAt"] = round(fade - .06, 2)
+if fade:
+    lb = (A.get("damage") or {}).get("lastBright")
+    freeze_t = round(lb if lb is not None else max(0.0, fade - .06), 2)
+    S[-1]["freezeAt"] = freeze_t
+    end = min(end, freeze_t + .05)
 
 # ---------- 5. framing ----------
 C = []; vid = (T or {}).get("clips") or [[0, min(dur, end)]]
