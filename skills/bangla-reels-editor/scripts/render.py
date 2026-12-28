@@ -57,10 +57,14 @@ def prep_source(P, base, work):
         P["_dim"] = float(np.clip((np.median(L) - .08) / .24, .25, 1)) if L else 1
     if "width" in I: P["_nframes"] = int(cv2.VideoCapture(mp4).get(cv2.CAP_PROP_FRAME_COUNT))
     if I["audio"]:
-        v = f"{work}/voice_{key}.wav"; P["_voice"] = v
+        dm = P.get("denoise", "light")
+        if dm is True: dm = "light"
+        elif dm in (False, "none"): dm = "off"
+        if dm not in ("light", "full", "off"): dm = "light"
+        v = f"{work}/voice_{key}" + ("" if dm == "light" else f"_{dm}") + ".wav"; P["_voice"] = v
         if not os.path.exists(v):
             C = [(c["in"], c["out"]) if isinstance(c, dict) else c for c in clips]; f = ";".join(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(0,b-a-.008)}:d=0.008[a{i}]" for i, (a, b) in enumerate(C))
-            dn = "afftdn=nr=10:nf=-32," if P.get("denoise", True) else ""
+            dn = {"light": "afftdn=nr=10:nf=-32,", "full": "afftdn=nr=18:nf=-28,", "off": ""}.get(dm, "afftdn=nr=10:nf=-32,")
             run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", f + ";" + "".join(f"[a{i}]" for i in range(len(C))) + f"concat=n={len(C)}:v=0:a=1,highpass=f=75,{dn}equalizer=f=3200:t=q:w=1.1:g=1.8,acompressor=threshold=-20dB:ratio=2.6:attack=8:release=140:makeup=2,loudnorm=I=-16:TP=-2:LRA=9[o]", "-map", "[o]", "-ar", 48000, "-ac", 2, v])
 
 def headroom(path, ext, fps, W, H):
@@ -157,7 +161,8 @@ def assets(P, base, work):
             if isinstance(x, dict): add(x.get("src"))
         for x in s.get("stops", []): add(x.get("src")); [add(y) for y in x.get("swap", [])]
         if s["type"] == "studio": add("prop:wand"); [add(c[0]) for c in (s.get("corners", [["prop:camera"], ["prop:folder"]]) or [])]
-        add(s.get("icon")); [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
+        if s["type"] != "glasschart": add(s.get("icon"))
+        [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
     P["_assets"] = A; P["_broll"] = B
 
 REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "glasschart": [], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
@@ -184,9 +189,51 @@ def validate(P):
             if "at" not in it or "src" not in it: die(f"{n}: every item needs src and at")
     return t
 
+VENDOR_MAP = {
+    "geo": ("vendor/geo.min.js", "vendor/world.js"),
+    "feather": ("vendor/icons/feather.min.js",),
+    "lucide": ("vendor/icons/lucide.min.js",),
+    "chartjs": ("vendor/charts/chart.umd.min.js",),
+    "echarts": ("vendor/charts/echarts.min.js",),
+    "highcharts": ("vendor/charts/highcharts.js",),
+    "lightweight": ("vendor/charts/lightweight-charts.standalone.production.js",),
+    "d3": ("vendor/charts/d3.min.js",),
+    "g2": ("vendor/charts/g2.min.js",),
+    "frappe": ("vendor/charts/frappe-charts.min.umd.js",),
+    "gsap": ("vendor/motion/gsap.min.js",),
+    "anime": ("vendor/motion/anime.min.js",),
+    "motion": ("vendor/motion/motion.js",),
+    "three": ("vendor/motion/three.min.js",),
+}
+VENDOR_CSS = {"animate": "vendor/motion/animate.min.css"}
+def needed_vendors(P):
+    js, css = [], []
+    add = lambda k: [js.append(f) for f in VENDOR_MAP.get(k, ()) if f not in js]
+    add_css = lambda k: (css.append(VENDOR_CSS[k]) if k in VENDOR_CSS and VENDOR_CSS[k] not in css else None)
+    for k in P.get("libs") or []:
+        k = k.lower()
+        if k == "all":
+            for vk in VENDOR_MAP: add(vk)
+            for ck in VENDOR_CSS: add_css(ck)
+        else:
+            add(k); add_css(k)
+    for s in P.get("scenes", []):
+        t = s.get("type")
+        if t == "map": add("geo")
+        elif t == "glasschart":
+            add((s.get("iconLib") or "feather").lower())
+            add((s.get("chartLib") or "chartjs").lower())
+        for k in s.get("libs") or []:
+            add(k.lower()); add_css(k.lower())
+    return js, css
+
 def open_page(pw, base, P):
     b = pw.chromium.launch(args=["--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars", "--font-render-hinting=none"]); W, H = P["size"]; g = b.new_page(viewport={"width": W, "height": H}); errs = []; g.on("pageerror", lambda e: errs.append(str(e)))
-    g.goto(base + url(f"{SKILL}/engine/stage.html")); r = g.evaluate("p=>init(p)", P)
+    g.goto(base + url(f"{SKILL}/engine/stage.html"))
+    vjs, vcss = needed_vendors(P)
+    for f in vcss: g.add_style_tag(url=base + url(f"{SKILL}/engine/{f}"))
+    for f in vjs: g.add_script_tag(url=base + url(f"{SKILL}/engine/{f}"))
+    r = g.evaluate("p=>init(p)", P)
     if errs or r.get("errors"): die("\n".join(errs + r.get("errors", [])))
     return b, g, g.context.new_cdp_session(g), r
 def shot(g, cdp, t, q=94, tries=6):
@@ -249,8 +296,9 @@ def mix(P, sfx, dur, base, work, out):
     run(["ffmpeg", "-v", "error", "-y", "-i", t, "-af", (f"volume={-14-float(m['input_i']):.2f}dB," if np.isfinite(float(m["input_i"])) else "") + "alimiter=limit=0.86:attack=2:release=60:level=false", "-ar", sr, "-c:a", "pcm_s16le", out])
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--jobs", type=int, default=workers(4, .7)); ap.add_argument("--work"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--denoise", choices=("light", "full", "off"), help="voice noise reduction: light (default), full, or off"); ap.add_argument("--jobs", type=int, default=workers(4, .7)); ap.add_argument("--work"); a = ap.parse_args()
     P = json.load(open(a.plan, encoding="utf-8")); base = os.path.dirname(os.path.abspath(a.plan)); work = os.path.abspath(a.work or os.path.join(base, ".render")); os.makedirs(work, exist_ok=True)
+    if a.denoise is not None: P["denoise"] = a.denoise
     P["size"] = P.get("size", [1080, 1920]); P["fps"] = P.get("fps", 30)
     if a.draft: P["size"] = [x // 4 * 2 for x in P["size"]]
     th = P.get("theme") or {}
@@ -284,7 +332,13 @@ def main():
             for s in P["scenes"]:
                 if s["type"] == "wave": x = v[int(s["start"] * 48000):int(s["end"] * 48000)]; k = max(1, len(x) // 130); e = np.array([x[i * k:(i + 1) * k].max() for i in range(130)]); s["_env"] = [round(float(z), 3) for z in np.clip(e / (e.max() + 1e-6), 0, 1) ** .7]
         log(f"footage ready ({time.time()-t0:.0f}s)")
-    assets(P, base, work); P["_font"] = pick_fonts(json.dumps(P["scenes"], ensure_ascii=False), {k: os.path.join(base, v) if k == "hero" else v for k, v in ({"hero": P["font"]} if isinstance(P["font"], str) else P["font"]).items()} if P.get("font") else None)
+    assets(P, base, work)
+    _fcfg = P.get("font")
+    if isinstance(_fcfg, str) and _fcfg.lower() in BANGLA_FONTS: _farg = _fcfg
+    elif isinstance(_fcfg, str): _farg = {"hero": os.path.join(base, _fcfg)}
+    elif isinstance(_fcfg, dict): _farg = {k: (v if isinstance(v, str) and v.lower() in BANGLA_FONTS else os.path.join(base, v)) if k == "hero" else v for k, v in _fcfg.items()}
+    else: _farg = None
+    P["_font"] = pick_fonts(json.dumps(P["scenes"], ensure_ascii=False), _farg)
     ROOTS.extend(os.path.realpath(p) for p in (f"{SKILL}/engine", f"{SKILL}/assets", os.path.join(CACHE, "fonts")))
     for f in P["_font"]["faces"]: ROOTS.append(os.path.realpath(f["file"])); f["url"] = url(f["file"])
     from playwright.sync_api import sync_playwright

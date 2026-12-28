@@ -211,9 +211,6 @@ for i, s in enumerate(S[:-1] if style == "kinetic" else []):
     elif g(s) and g(n): t = "zoom" if i % 2 else "leak"
     elif g(n): t = "leak"
     else: t = "leak"
-    if n["end"] - n["start"] < 1.1 and t == "orb": t = "leak"
-    late = max([w[1] for c in s.get("captions", []) for w in (c["hero"]["words"])] + [w[1] for x in s.get("items", []) if x.get("label") for w in x["label"]["words"]] + [0])
-    if t == "orb" and s["end"] - late < .62: t = "leak"  # the orb covers the last 0.3 s, the leak only 0.14 s
     s["transition"] = t
     if t == "leak": lt += 1; lt % 3 == 0 and s.update(tint="alt")
     for x, y in (A.get("damage") or {}).get("flicker", []) if not T else []:

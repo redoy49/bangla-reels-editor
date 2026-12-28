@@ -1,31 +1,50 @@
 # Third-party notices
 
-Kinetic Reel Editor's own code, sound effects, music beds, 3D props and background scenes are under the [MIT License](LICENSE). The parts below belong to other authors and keep their own licences.
+Bangla Reels Editor's own code, sound effects, music beds, 3D props and background scenes are under the [MIT License](LICENSE) (upstream base derived from Kinetic Reel Editor). The parts below belong to other authors and keep their own licences.
 
 ## Bundled in this repository
 
 | Part | Where | Licence |
 | --- | --- | --- |
-| Anek Bangla font | `skills/kinetic-reel-editor/assets/fonts/AnekBangla.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-AnekBangla.txt) |
-| Inter font | `skills/kinetic-reel-editor/assets/fonts/Inter.ttf`, `Inter-Italic.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-Inter.txt) |
-| Montserrat font | `skills/kinetic-reel-editor/assets/fonts/Montserrat.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-montserrat.txt) |
-| Anybody font | `skills/kinetic-reel-editor/assets/fonts/Anybody.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-anybody.txt) |
-| Barlow Condensed font | `skills/kinetic-reel-editor/assets/fonts/BarlowCondensed-Bold.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-barlowcondensed.txt) |
-| Jost font | `skills/kinetic-reel-editor/assets/fonts/Jost.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-jost.txt) |
-| Arimo Italic font | `skills/kinetic-reel-editor/assets/fonts/Arimo-Italic.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-arimo.txt) |
-| Pinyon Script font | `skills/kinetic-reel-editor/assets/fonts/PinyonScript-Regular.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-pinyonscript.txt) |
-| Allura font | `skills/kinetic-reel-editor/assets/fonts/Allura-Regular.ttf` | [SIL OFL 1.1](skills/kinetic-reel-editor/assets/fonts/OFL-allura.txt) |
-| d3-geo, d3-array, topojson-client | `skills/kinetic-reel-editor/engine/vendor/geo.min.js` | ISC (d3-geo also includes MIT code), texts below |
-| world-atlas (Natural Earth map data) | `skills/kinetic-reel-editor/engine/vendor/world.js` | ISC, text below. Natural Earth data is public domain |
+| SolaimanLipi font | `skills/bangla-reels-editor/assets/fonts/SolaimanLipi.ttf`, `SolaimanLipi-Bold.ttf` | Free Bangla font (Ekushey/OmicronLab) |
+| Noto Sans Bengali font | `skills/bangla-reels-editor/assets/fonts/NotoSansBengali.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-NotoSansBengali.txt) |
+| Noto Serif Bengali font | `skills/bangla-reels-editor/assets/fonts/NotoSerifBengali.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-NotoSerifBengali.txt) |
+| Tiro Bangla font | `skills/bangla-reels-editor/assets/fonts/TiroBangla-Regular.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-TiroBangla.txt) |
+| Anek Bangla font | `skills/bangla-reels-editor/assets/fonts/AnekBangla.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-AnekBangla.txt) |
+| Inter font | `skills/bangla-reels-editor/assets/fonts/Inter.ttf`, `Inter-Italic.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-Inter.txt) |
+| Montserrat font | `skills/bangla-reels-editor/assets/fonts/Montserrat.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-montserrat.txt) |
+| Anybody font | `skills/bangla-reels-editor/assets/fonts/Anybody.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-anybody.txt) |
+| Barlow Condensed font | `skills/bangla-reels-editor/assets/fonts/BarlowCondensed-Bold.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-barlowcondensed.txt) |
+| Jost font | `skills/bangla-reels-editor/assets/fonts/Jost.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-jost.txt) |
+| Arimo Italic font | `skills/bangla-reels-editor/assets/fonts/Arimo-Italic.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-arimo.txt) |
+| Pinyon Script font | `skills/bangla-reels-editor/assets/fonts/PinyonScript-Regular.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-pinyonscript.txt) |
+| Allura font | `skills/bangla-reels-editor/assets/fonts/Allura-Regular.ttf` | [SIL OFL 1.1](skills/bangla-reels-editor/assets/fonts/OFL-allura.txt) |
+| d3-geo, d3-array, topojson-client | `skills/bangla-reels-editor/engine/vendor/geo.min.js` | ISC (d3-geo also includes MIT code), texts below |
+| world-atlas (Natural Earth map data) | `skills/bangla-reels-editor/engine/vendor/world.js` | ISC, text below. Natural Earth data is public domain |
+| Feather Icons | `skills/bangla-reels-editor/engine/vendor/icons/feather.min.js` | MIT |
+| Lucide Icons | `skills/bangla-reels-editor/engine/vendor/icons/lucide.min.js` | ISC |
+| Chart.js | `skills/bangla-reels-editor/engine/vendor/charts/chart.umd.min.js` | MIT |
+| Apache ECharts | `skills/bangla-reels-editor/engine/vendor/charts/echarts.min.js` | Apache-2.0 |
+| TradingView Lightweight Charts | `skills/bangla-reels-editor/engine/vendor/charts/lightweight-charts.standalone.production.js` | Apache-2.0 |
+| D3 | `skills/bangla-reels-editor/engine/vendor/charts/d3.min.js` | ISC |
+| AntV G2 | `skills/bangla-reels-editor/engine/vendor/charts/g2.min.js` | MIT |
+| Frappe Charts | `skills/bangla-reels-editor/engine/vendor/charts/frappe-charts.min.umd.js` | MIT |
+| Highcharts | `skills/bangla-reels-editor/engine/vendor/charts/highcharts.js` | Free for personal/non-commercial use; commercial license required for paid products |
+| GSAP | `skills/bangla-reels-editor/engine/vendor/motion/gsap.min.js` | GreenSock Standard No-Charge License |
+| Anime.js | `skills/bangla-reels-editor/engine/vendor/motion/anime.min.js` | MIT |
+| Motion | `skills/bangla-reels-editor/engine/vendor/motion/motion.js` | MIT |
+| Animate.css | `skills/bangla-reels-editor/engine/vendor/motion/animate.min.css` | MIT |
+| Three.js | `skills/bangla-reels-editor/engine/vendor/motion/three.min.js` | MIT |
+| Shot recipes (124 cards) | `skills/bangla-reels-editor/references/shot-recipes/` | Adapted from [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) |
 
 ## Downloaded on first use, not included here
 
 | Part | Used for | Licence |
 | --- | --- | --- |
 | [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) | Cutting out the speaker | GPL-3.0 |
-| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) speech models | Speech recognition | Each model has its own licence, check its page |
-| IS-Net | Cutting out product photos | Check the model's page |
-| Extra [Google Fonts](https://github.com/google/fonts) | Other writing systems | SIL OFL |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Offline speech recognition (`turbo` default) | MIT |
+| [edge-tts](https://github.com/rany2/edge-tts) | Free Bangla text-to-speech (`tts.py` default) | LGPL-3.0 |
+| BiRefNet / IS-Net | Cutting out product photos (`cutout.py`) | Check each model's licence page |
 
 If you plan to redistribute any of these inside your own product, read their licences first.
 

@@ -75,14 +75,30 @@ for i, s in enumerate(S):
         if not hw: continue
         if not c.get("_l"): anims.append((c["hero"].get("anim", c.get("anim", "rise")) if isinstance(c["hero"], dict) else "rise", n)); H.append((t, n))
         if isinstance(c["hero"], dict) and c["hero"].get("anim", c.get("anim")) == "count": hw = [(w, x + c["hero"].get("dur", .8) * .8) for w, x in hw]  # readable once it stops counting
-        lt = max(x for _, x in allw); pre = .3 if s.get("transition", "orb") == "orb" and out == s["end"] else .12
+        lt = max(x for _, x in allw); pre = .3 if s.get("transition", "leak") == "orb" and out == s["end"] else .12
         if out - pre - max(x for _, x in hw) < .28: bad.append(f"{n}: '{t}' is readable for only {max(0, out-pre-max(x for _,x in hw)):.2f}s. Start it earlier, or let the scene run longer")
         elif out - lt < .2: tip.append(f"{n}: the small text next to '{t}' lands just before the cut")
         if len(t.split()) > 3 or len(t) > 22: bad.append(f"{n}: headline '{t}' is too long: keep 1-3 words big, move the rest to lead or tail")
         if all(is_stop(w) for w in t.split()) and t: bad.append(f"{n}: '{t}' is a filler word as a headline: pick the word that carries the meaning")
     if s["type"] == "props" and len({it.get("at") for it in s["items"]}) != len(s["items"]): bad.append(f"{n}: two objects arrive at the same moment")
+def check_words(W):
+    """flag mechanical ASR glitches in transcript words (non-blocking CONSIDER tips)"""
+    issues = []
+    for i, x in enumerate(W):
+        w = x.get("w", "").strip()
+        if not w: continue
+        if i > 0 and norm(w) and norm(w) == norm(W[i - 1].get("w", "")):
+            issues.append(f"transcript check: duplicate word '{w}' at {x.get('s', 0):.1f}s")
+        if w.endswith("\u09cd"):
+            issues.append(f"transcript check: trailing halant in '{w}' at {x.get('s', 0):.1f}s")
+        if re.search(r"([\u0980-\u09ffA-Za-z])\1\1", w):
+            issues.append(f"transcript check: repeated char in '{w}' at {x.get('s', 0):.1f}s")
+        if re.search(r"[0-9]", w) and re.search(r"[\u09e6-\u09ef]", w):
+            issues.append(f"transcript check: mixed bn/en digits in '{w}' at {x.get('s', 0):.1f}s")
+    return issues[:6]
 if a.analysis:
     A = json.load(open(a.clips or a.analysis, encoding="utf-8")); W = digits(A["words"])
+    tip.extend(check_words(A["words"]))
     for i, s in enumerate(S):
         for c in s.get("captions", []) + [{"hero": x["label"], "at": x["at"]} for x in s.get("items", []) if x.get("label")]:
             for w, t in words(c.get("hero"), c.get("at", s["start"])):

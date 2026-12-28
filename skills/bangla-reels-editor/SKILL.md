@@ -57,9 +57,9 @@ Wait for the user's approval (or apply requested one-line tweaks to `plan.json` 
 
 **6. Render**, only after storyboard approval, then check a few frames of the finished file and that it has sound:
 ```
-python3 SKILL/scripts/render.py job/plan.json job/final.mp4
+python3 SKILL/scripts/render.py job/plan.json job/final.mp4 --denoise light
 ```
-Default output is **1080×1920 at 30 fps** (override `"fps"` or `"size"` in `plan.json` if needed). About 5 minutes per minute of video on two cores. If commands time out, run it in the background, or render `--range 0-15`, `15-30` and so on.
+Default output is **1080×1920 at 30 fps** (override `"fps"` or `"size"` in `plan.json` if needed). Use `--denoise light|full|off` to tune voice noise reduction (`light` is default; use `off` for already clean studio mics). Vendor libraries (charts, icons, maps, motion, Three.js) load lazily based on what the plan uses; add `"libs": ["gsap"]` in `plan.json` if a custom scene needs extra ones. About 5 minutes per minute of video on two cores. If commands time out, run it in the background, or render `--range 0-15`, `15-30` and so on.
 
 For a version inside a presentation frame with a live editing timeline, see "The frame" in `references/styles.md`.
 

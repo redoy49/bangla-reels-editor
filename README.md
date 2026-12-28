@@ -144,6 +144,7 @@ python3 scripts/reel.py --voiceover voice.wav --srt voice.srt --render --out job
 | `--srt captions.srt` | Skip speech recognition and use an existing SRT |
 | `--tighten` | Trim pauses and dead air |
 | `--size 1920x1080` | Override the default 1080x1920 frame |
+| `--denoise light` | On `render.py`: voice noise reduction (`light`, `full`, or `off`) |
 
 ### Standalone TTS, custom SFX, and object cutout
 
@@ -164,6 +165,7 @@ python3 scripts/cutout.py product.jpg product.png --model birefnet
 - WebGL shaders (`engine/shader.js`): deterministic ambient backgrounds via `createShaderBg`.
 - Shot recipes (`skills/bangla-reels-editor/references/shot-recipes/INDEX.md`): 124 categorized shot cards across 10 folders.
 - Auto glass chart scene (`glasschart`): `direct.py` automatically creates a Solid or Liquid Glass chart card with a Feather icon whenever the speaker talks about growth, sales, or decline.
+- Vendor libraries (`geo`, icons, charts, motion, `three`, `animate`) load on demand inside `render.py` based on what the plan uses, keeping normal talking-reel startup light. Pass `"libs": ["gsap", "three"]` in `plan.json` for custom scenes.
 
 ## Reference files
 

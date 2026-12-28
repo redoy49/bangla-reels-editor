@@ -77,11 +77,11 @@ A caption is up to three lines stacked tight, touching each other: small `lead`,
 
 ## 4. Transitions
 
-Set on the outgoing scene. `orb`: a white glow blooms from the centre; use between speaker and graphics. `leak`: a neon sweep in the theme colour, or `tint: "alt"` for violet; use into photos and back to the speaker. `slide`: the next scene pushes up from below; use into `cta` or a screen. `zoom`: pushes through into the next picture, good between two graphics or two speaker shots. `cut`: hard cut, for jump cuts on the speaker. Don't use the same one more than three times in a row.
+Set on the outgoing scene. `leak`: a neon sweep in the theme colour, or `tint: "alt"` for violet; the safe default into graphics, photos, and back to the speaker. `slide`: the next scene pushes up from below; use into `cta` or a screen. `zoom`: pushes through into the next picture, good between two graphics or two speaker shots. `cut`: hard cut, for jump cuts on the speaker. Avoid `orb` / white-flash defaults so the speaker's face stays unobstructed. Don't use the same transition more than three times in a row.
 
 ## 5. Sound
 
-Automatic. Each cue below is a role, and `scripts/sounds.py` picks the recording that fits it and the style, takes turns between similar ones, and drops cues that would crowd each other. Hero word = tap (two words, double tap); prop = glint; pill, scroll and press = tick; grid = rising tone then reject or accept; orb and slide = low whoosh; leak = air whoosh; tag = drop; dust = grain; blueprint = scan; opening = impact. Two beds at 112 BPM: `soft` (keys only) for the problem, `drive` (adds drums) for the solution. Set `music.switchAt` to the moment the message turns, where the first real reason or solution starts.
+Automatic. Each cue below is a role, and `scripts/sounds.py` picks the recording that fits it and the style, takes turns between similar ones, and drops cues that would crowd each other. Hero word = tap (two words, double tap); prop = glint; pill, scroll and press = tick; grid = rising tone then reject or accept; slide = low whoosh; leak = air whoosh; tag = drop; dust = grain; blueprint = scan; opening = impact. Two beds at 112 BPM: `soft` (keys only) for the problem, `drive` (adds drums) for the solution. Set `music.switchAt` to the moment the message turns, where the first real reason or solution starts.
 
 ## 6. Measured values (for anyone extending the engine)
 
@@ -89,5 +89,5 @@ Automatic. Each cue below is a role, and `scripts/sounds.py` picks the recording
 - Hero gradient #8BEA2F to #3CBA12 in the original green (other accents are generated to match its contrast), bright centre and soft shadow on footage. Mint background #E0FCD6 to white, band #BDFB5E, red #C4092E.
 - Rise: up from 110-150 px, 0.42 s with slight overshoot, blur 16 px gone in 0.2 s. Letters: 0.095 s apart, 0.34 s each, from 12 % size. Lead: slides in 125 px from the right, 0.62 s. Exit: 0.24 s blur and drop.
 - Pill: a dot stretches open in 0.30 s, words rise inside 0.16 s later. Prop pop: 1.12 overshoot, 0.97 dip, settled at 0.8 s. Dust: 0.85 s, left to right.
-- Orb: 0.30 s in, 0.30 s out. Leak: 0.14 s in, 0.24 s out. Slide: 0.75 s. Speaker zoom 1.00 to about 1.12 per shot.
+- Leak: 0.14 s in, 0.24 s out. Slide: 0.75 s. Speaker zoom 1.00 to about 1.12 per shot.
 - Tap: 1000 Hz to 52 Hz in 45 ms. Glint: 10, 8 and 6.2 kHz, then 850 and 335 Hz. Voice about -18 dB, tap peak 5 dB above it, music 18-20 dB below. Master -14 LUFS.

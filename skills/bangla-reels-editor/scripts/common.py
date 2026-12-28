@@ -1,6 +1,8 @@
 import hashlib, json, os, re, shutil, subprocess, sys, tarfile, urllib.request
 SKILL = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-CACHE = os.environ.get("KRE_CACHE", os.path.expanduser("~/.cache/kinetic-reel-editor"))
+_old_cache = os.path.expanduser("~/.cache/kinetic-reel-editor")
+_new_cache = os.path.expanduser("~/.cache/bangla-reels-editor")
+CACHE = os.environ.get("BRE_CACHE") or os.environ.get("KRE_CACHE") or (_old_cache if os.path.isdir(_old_cache) and not os.path.isdir(_new_cache) else _new_cache)
 os.makedirs(CACHE, exist_ok=True)
 if os.name == "nt":  # the Windows console code page cannot print Bangla and many other scripts
     for _f in (sys.stdout, sys.stderr):

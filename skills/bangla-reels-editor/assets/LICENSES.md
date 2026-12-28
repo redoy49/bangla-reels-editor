@@ -1,4 +1,8 @@
-- Fonts: Anek Bangla, Inter, Montserrat, Anybody, Barlow Condensed, Jost, Arimo, Pinyon Script and Allura, SIL Open Font License 1.1 (texts in assets/fonts).
-- Sound effects, music beds, 3D props, background scenes (assets/scenes): made for this skill (scripts/make_sfx.py, make_library.py, make_music.py, props_source.js), with no samples from other libraries. Free to use in commercial videos.
-- Map shapes: Natural Earth via world-atlas (public domain data, ISC). d3-geo and topojson-client: ISC.
-- Downloaded on first use, not bundled: Robust Video Matting (GPL-3.0), sherpa-onnx speech models, IS-Net, extra Google Fonts (OFL).
+- Fonts: `SolaimanLipi` (free Bangla font; Regular + Bold), `Noto Sans Bengali`, `Noto Serif Bengali`, `Tiro Bangla`, `Anek Bangla`, `Inter`, `Montserrat`, `Anybody`, `Barlow Condensed`, `Jost`, `Arimo`, `Pinyon Script`, and `Allura` (SIL OFL 1.1 texts in `assets/fonts/`).
+- Sound effects, music beds, 3D props, and background scenes (`assets/scenes`): made for this skill (`scripts/make_sfx.py`, `make_library.py`, `make_music.py`, `props_source.js`), with no samples from other libraries. Free to use in commercial videos.
+- Maps: Natural Earth via `world-atlas` (public domain data, ISC). `d3-geo` and `topojson-client`: ISC.
+- Icons (`engine/vendor/icons/`): `Feather` (MIT), `Lucide` (ISC).
+- Charts (`engine/vendor/charts/`): `Chart.js` (MIT), `ECharts` (Apache-2.0), `Lightweight Charts` (Apache-2.0), `D3` (ISC), `AntV G2` (MIT), `Frappe Charts` (MIT), `Highcharts` (free for personal/non-commercial use; requires commercial license for paid products).
+- Motion & 3D (`engine/vendor/motion/`): `GSAP` (GreenSock Standard No-Charge License), `Anime.js` (MIT), `Motion` (MIT), `Animate.css` (MIT), `Three.js` (MIT).
+- Shot recipes (`references/shot-recipes/`): 124 categorized markdown recipe cards adapted from `Vincentwei1021/video-shotcraft`.
+- Downloaded on first use, not bundled: `Robust Video Matting` (GPL-3.0), `faster-whisper` (MIT), `edge-tts` (LGPL-3.0), `BiRefNet` / `IS-Net` (check each model repo's licence).
