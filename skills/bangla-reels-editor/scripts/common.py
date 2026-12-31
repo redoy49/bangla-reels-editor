@@ -71,10 +71,10 @@ def probe(path):
 
 BANGLA_FONTS = {
     "solaimanlipi": ("SolaimanLipi", 700, 400),
-    "noto-sans": ("NotoSansBengali", 700, 400),
-    "noto-serif": ("NotoSerifBengali", 700, 400),
+    "noto-sans": ("NotoSansBengali", 850, 500),
+    "noto-serif": ("NotoSerifBengali", 800, 450),
     "tiro-bangla": ("TiroBangla", 400, 400),
-    "anek": ("KRE", 720, 430),
+    "anek": ("KRE", 780, 450),
 }
 STYLE_FONTS = [("Montserrat", "Montserrat.ttf", "100 900", {}), ("Anybody", "Anybody.ttf", "100 900", {"stretch": "50% 150%"}), ("InterI", "Inter-Italic.ttf", "100 900", {"style": "italic"}), ("ArimoI", "Arimo-Italic.ttf", "400 700", {"style": "italic"}), ("BarlowC", "BarlowCondensed-Bold.ttf", "700", {}), ("Jost", "Jost.ttf", "100 900", {}), ("Pinyon", "PinyonScript-Regular.ttf", "400", {}), ("Allura", "Allura-Regular.ttf", "400", {})]
 def pick_fonts(text, custom=None):

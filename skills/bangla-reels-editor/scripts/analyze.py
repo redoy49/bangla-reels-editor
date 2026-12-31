@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""analyze.py video.mp4 --lang bn [--stt faster-whisper|elevenlabs|google] [--whisper-model turbo] [--out work/]
+"""analyze.py video.mp4 --lang bn [--stt elevenlabs|google] [--out work/]
 Transcribes with word times, finds cuts, pauses and where the speaker's head is, and makes a contact sheet.
 Writes <out>/analysis.json, <out>/words.txt and <out>/sheet.jpg. Read words.txt first.
   --lang           auto (guess), or bn / en (ISO code of the speech)
-  --stt            faster-whisper (default, offline), elevenlabs (Scribe v3 API), or google (Gemini Transcribe 1 API)
-  --whisper-model  turbo (default = large-v3-turbo), large-v3, medium, small, base, tiny
+  --stt            elevenlabs (default, Scribe v3 API; auto-falls back to Gemini Transcribe 1 if key missing or request fails), or google (Gemini Transcribe 1 API)
   --srt            captions.srt   use existing subtitles instead of speech recognition
   --script         file.txt       the exact script: fixes spelling, keeps the measured times"""
 import argparse, difflib, json, os, re, sys
@@ -23,36 +22,10 @@ def _parse_offset(val):
     try: return float(s)
     except ValueError: return 0.0
 
-def transcribe_faster_whisper(wav, lang, model_name="turbo"):
-    from faster_whisper import WhisperModel
-    device, compute = "cpu", "int8"
-    try:
-        import ctranslate2
-        if ctranslate2.get_cuda_device_count() > 0:
-            device, compute = "cuda", "float16"
-    except Exception:
-        pass
-    log(f"transcribing with faster-whisper ({model_name}, {device}, {compute})...")
-    model = WhisperModel(model_name, device=device, compute_type=compute)
-    kw = dict(word_timestamps=True, vad_filter=True, beam_size=5)
-    if lang and lang != "auto": kw["language"] = lang.split("-")[0]
-    segs, info = model.transcribe(wav, **kw)
-    out = []
-    for seg in segs:
-        for w in (seg.words or []):
-            txt = (w.word or "").strip()
-            if not txt: continue
-            s = max(0.0, float(w.start))
-            e = max(s + 0.04, float(w.end))
-            out.append({"w": txt, "s": round(s, 2), "e": round(e, 2)})
-    detected = getattr(info, "language", None) or (lang if lang != "auto" else "en")
-    log(f"faster-whisper detected language: {detected} ({len(out)} words)")
-    return out, detected
-
 def transcribe_elevenlabs(wav, lang):
     import urllib.error, urllib.request, uuid
     api_key = os.getenv("ELEVENLABS_API_KEY")
-    if not api_key: die("ELEVENLABS_API_KEY is not set")
+    if not api_key: raise RuntimeError("ELEVENLABS_API_KEY is not set")
     model_id = os.getenv("ELEVENLABS_STT_MODEL", "scribe_v3")
     log(f"transcribing with ElevenLabs ({model_id})...")
     boundary = "----kre" + uuid.uuid4().hex
@@ -75,7 +48,7 @@ def transcribe_elevenlabs(wav, lang):
         with urllib.request.urlopen(req, timeout=300) as resp:
             res = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        die(f"ElevenLabs STT failed ({e.code}): {e.read().decode('utf-8', 'replace')}")
+        raise RuntimeError(f"ElevenLabs STT failed ({e.code}): {e.read().decode('utf-8', 'replace')[:300]}")
     out = []
     for w in res.get("words", []):
         if w.get("type") and w["type"] != "word": continue
@@ -91,39 +64,55 @@ def transcribe_elevenlabs(wav, lang):
     return out, detected
 
 def transcribe_google(wav, lang):
+    import base64, urllib.error, urllib.request
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    if not api_key: die("GEMINI_API_KEY is not set")
+    if not api_key: raise RuntimeError("GEMINI_API_KEY is not set")
     model_id = os.getenv("GEMINI_STT_MODEL", "gemini-transcribe-1")
-    try:
-        from google import genai
-        from google.genai import types
-    except ImportError:
-        die("google-genai is missing. Install it: pip install google-genai")
     log(f"transcribing with Google ({model_id})...")
-    client = genai.Client(api_key=api_key)
-    with open(wav, "rb") as f: data = f.read()
-    clip = types.Part.from_bytes(data=data, mime_type="audio/wav")
-    cfg = types.GenerateContentConfig(
-        audio_transcription_config=types.AudioTranscriptionConfig(word_timestamp=True)
+    with open(wav, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
+    payload = {
+        "contents": [{"parts": [{"inlineData": {"mimeType": "audio/wav", "data": b64}}]}],
+        "generationConfig": {"audioTranscriptionConfig": {"wordTimestamp": True}},
+    }
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+        method="POST",
     )
-    res = client.models.generate_content(model=model_id, contents=[clip], config=cfg)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Google STT failed ({e.code}): {e.read().decode('utf-8', 'replace')[:300]}")
     out = []
-    for part in (res.parts or []):
-        at = getattr(part, "audio_transcription", None)
-        for entry in (getattr(at, "words", None) or []):
-            txt = (getattr(entry, "word", "") or "").strip()
+    for part in res.get("candidates", [{}])[0].get("content", {}).get("parts", []):
+        at = part.get("audioTranscription") or part.get("audio_transcription") or {}
+        for entry in (at.get("words") or []):
+            txt = (entry.get("word") or "").strip()
             if not txt: continue
-            s = max(0.0, _parse_offset(getattr(entry, "start_offset", 0.0)))
-            e = max(s + 0.04, _parse_offset(getattr(entry, "end_offset", s + 0.1)))
+            s = max(0.0, _parse_offset(entry.get("startOffset", entry.get("start_offset", 0.0))))
+            e = max(s + 0.04, _parse_offset(entry.get("endOffset", entry.get("end_offset", s + 0.1))))
             out.append({"w": txt, "s": round(s, 2), "e": round(e, 2)})
     detected = lang if lang and lang != "auto" else ("bn" if any(re.search(r"[\u0980-\u09ff]", w["w"]) for w in out) else "en")
     log(f"Google ({model_id}) returned {len(out)} words (lang: {detected})")
     return out, detected
 
-def transcribe(wav, lang, stt="faster-whisper", whisper_model="turbo"):
-    if stt == "elevenlabs": return transcribe_elevenlabs(wav, lang)
-    if stt == "google": return transcribe_google(wav, lang)
-    return transcribe_faster_whisper(wav, lang, whisper_model)
+def transcribe(wav, lang, stt="elevenlabs"):
+    if stt == "google":
+        try: return transcribe_google(wav, lang)
+        except Exception as e: die(str(e))
+    if stt == "elevenlabs":
+        try:
+            return transcribe_elevenlabs(wav, lang)
+        except Exception as e:
+            log(f"ElevenLabs STT unavailable ({e}); falling back to Google Gemini Transcribe 1...")
+            try:
+                return transcribe_google(wav, lang)
+            except Exception as e2:
+                die(f"Both STT providers failed. ElevenLabs: {e} | Google: {e2}. Set ELEVENLABS_API_KEY or GEMINI_API_KEY, or pass --srt captions.srt.")
+    die(f"Unsupported --stt '{stt}'. Use 'elevenlabs', 'google', or pass --srt captions.srt.")
 
 def silences(wav, thr=None, mind=.35):
     import soundfile as sf
@@ -206,7 +195,7 @@ def subjects(keep, info, cuts):
     return out
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("video"); p.add_argument("--lang", default="auto"); p.add_argument("--stt", default="faster-whisper", choices=["faster-whisper", "elevenlabs", "google"]); p.add_argument("--whisper-model", default="turbo"); p.add_argument("--out", default="work"); p.add_argument("--script"); p.add_argument("--srt"); a = p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("video"); p.add_argument("--lang", default="auto"); p.add_argument("--stt", default="elevenlabs", choices=["elevenlabs", "google"]); p.add_argument("--out", default="work"); p.add_argument("--script"); p.add_argument("--srt"); a = p.parse_args()
     os.makedirs(a.out, exist_ok=True); info = probe(a.video); r = {"video": os.path.abspath(a.video), **info, "lang": a.lang, "stt": "srt" if a.srt else a.stt}
     if info.get("width"): r["cuts"], keep, r["damage"] = cuts_and_sheet(a.video, info, a.out); r["subjects"] = subjects(keep, info, r["cuts"])
     if info["audio"]:
@@ -215,7 +204,7 @@ if __name__ == "__main__":
             r["words"] = read_srt(a.srt)
             if a.lang == "auto": a.lang = r["lang"] = "bn" if re.search(r"[\u0980-\u09ff]", open(a.srt, encoding="utf-8-sig").read()) else "en"
         else:
-            r["words"], det = transcribe(w, a.lang, a.stt, a.whisper_model)
+            r["words"], det = transcribe(w, a.lang, a.stt)
             if a.lang == "auto": a.lang = r["lang"] = det
         if a.script: r["words"] = align_script(r["words"], open(a.script, encoding="utf-8").read())
         with open(f"{a.out}/words.txt", "w", encoding="utf-8") as f:

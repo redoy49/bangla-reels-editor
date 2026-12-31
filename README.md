@@ -14,7 +14,7 @@
   <img alt="Bangla + English" src="https://img.shields.io/badge/language-Bangla%20%2B%20English-1f6feb">
 </p>
 
-The editor runs locally with Python, Playwright (Chromium), FFmpeg, OpenCV, and `faster-whisper` (`turbo` by default). You can also switch to ElevenLabs (`scribe_v3` / `eleven_v4`) or Google Gemini (`gemini-transcribe-1` / `gemini-3.8-flash-tts`) with your own API key. It handles Bangla captions with word timing, speaker cutouts for text behind the head, Solid and Liquid Glass chart cards, 3D props, maps, sound effects, and background music.
+The editor runs locally with Python, Playwright (Chromium), FFmpeg, and OpenCV. For speech-to-text, it uses ElevenLabs (`scribe_v3` default) with automatic fallback to Google Gemini (`gemini-transcribe-1`) if the key is missing or a request fails, plus free `edge-tts` (or `eleven_v4` / `gemini-3.8-flash-tts`) for faceless voiceovers. It handles Bangla captions with word timing, speaker cutouts for text behind the head, Solid and Liquid Glass chart cards, 3D props, maps, sound effects, and background music.
 
 ## Master prompt
 
@@ -22,7 +22,7 @@ Copy this into any new chat when you want to edit a clip:
 
 ```text
 Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 30fps Bangla reel.
-Keep SolaimanLipi as the default font, transcribe with faster-whisper (turbo), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
+Keep SolaimanLipi as the default font, transcribe with ElevenLabs Scribe v3 (or Gemini Transcribe 1), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
 Never cover the speaker's face with transitions, keep a visual change every 3 to 5 seconds, and adapt the style to the video.
 Use Light Liquid Glass cards, Feather icons, charts, shot recipes, or clean cutouts only where they fit what is being said.
 Default to assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with zero black cards or horizontal flat bands, or generate a same-pattern pastel-to-white diagonal gradient matching the reel's accent colour. Keep caption colours consistent across frames.
@@ -100,9 +100,9 @@ bash scripts/setup.sh
 
 On Windows PowerShell, use `python` instead of `python3` in the commands below (run `setup.sh` in Git Bash).
 
-### Optional API keys (ElevenLabs and Google Gemini)
+### API keys (ElevenLabs and Google Gemini)
 
-You only need these when switching away from the free local defaults (`faster-whisper` and `edge-tts`).
+`edge-tts` is free with no key. For speech-to-text (or paid TTS), set an ElevenLabs or Gemini API key, or pass `--srt captions.srt` to skip STT entirely.
 
 Bash / macOS / Linux:
 
@@ -140,8 +140,7 @@ python3 scripts/reel.py --voiceover voice.wav --srt voice.srt --render --out job
 | Option | What it does |
 | --- | --- |
 | `--lang bn` | Spoken language (`auto` guesses) |
-| `--stt faster-whisper` | Speech-to-text: `faster-whisper` (default), `elevenlabs` (`scribe_v3`), or `google` (`gemini-transcribe-1`) |
-| `--whisper-model turbo` | Model for `faster-whisper`: `turbo` (default), `large-v3`, `medium`, `small`, `base`, or `tiny` |
+| `--stt elevenlabs` | Speech-to-text: `elevenlabs` (default, `scribe_v3` → auto-fallback to `gemini-transcribe-1`) or `google` (`gemini-transcribe-1`) |
 | `--tts edge` | Voiceover generator for faceless mode: `edge` (default, free), `elevenlabs` (`eleven_v4`), or `google` (`gemini-3.8-flash-tts`) |
 | `--digits auto` | Number formatting: `auto` (Bangla for `bn`), `bn`, or `en` |
 | `--style neon` | Choose `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua`, or `auto` |
@@ -198,7 +197,7 @@ Light `kinetic` graphic, `props`, and `glasschart` scenes default to **`skills/b
 
 ## Notes
 
-- On a CPU-only machine, use `--whisper-model small` for faster transcription and `cutout.py --model isnet` for lighter background removal.
+- On a CPU-only machine, use `cutout.py --model isnet` for lighter background removal. For Bangla+English mixed reels on 8 GB RAM, prefer the Audio Listen + `--script`/`--srt` workflow or cloud STT (`--stt google` / `--stt elevenlabs`) over heavy local Whisper runs.
 - Speech recognition still makes mistakes on Bangla names, numbers, and prices. Review `words.txt` before rendering the final clip.
 - Rendering takes around 5 minutes per minute of video on a two-core CPU.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists bundled fonts, icons, chart libs, motion/3D libraries, shot recipes, and first-run downloads.

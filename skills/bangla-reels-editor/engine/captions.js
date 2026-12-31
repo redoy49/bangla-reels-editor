@@ -31,9 +31,15 @@ function caption(sc,c,dark,layer){
       if(isH&&anim==='letters'&&!noSplit(w)){graphemes(w).forEach((g,k)=>{const s=el(word,'g');el(s,'ink',{},g,'span');rows.push({e:s,at:at+k*(part.step??.095),anim:'letter',isH})});sfx(at,part.sfx||'tap',.95)}
       else{const ik=isH?el(word,'ink',{},w,'span'):(word.textContent=w,word);if(isH&&anim==='count'&&/[0-9\u0966-\u096f\u09e6-\u09ef]/.test(w)){word._dur=part.dur??.8;word._count=counter(w,ik,word)}rows.push({e:word,at,anim:isH&&anim==='letters'?'rise':anim,isH,first:ws[0][1]});if(isH){if(anim==='slam'){sfx(at+.1,part.sfx||c.sfx||'impact',i?.6:.8);(sc._shake??=[]).push(at+.13)}else if(anim==='count'){for(let k=0;k<6;k++)sfx(at+k*.11,'tick',.35);sfx(at+(part.dur??.8)*.92,part.sfx||c.sfx||'tap',1.1)}else sfx(at+.03,part.sfx||c.sfx||'tap',i?.85:1)}}});
     return line};
-  let lead,hero,tail,at=t0;
+  let lead,hero,tail,ulPath=null,ulAt=0,at=t0;
   if(c.lead){lead=row('lead',c.lead,at);at+=.18}
-  if(c.hero){hero=row('hero',c.hero,at);at=Math.max(...rows.map(r=>r.at))+.22}
+  if(c.hero){hero=row('hero',c.hero,at);at=Math.max(...rows.map(r=>r.at))+.22;
+    if(c.underline){ulAt=Math.max(...rows.map(r=>r.at))+.12;const ulCol=c.tone==='alert'?PLAN._theme.alertPill:(dark?(PLAN._theme.fhi||'#60a5fa'):(PLAN._theme.lo||'#1d4ed8'));
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('class','hero-ul');svg.setAttribute('viewBox','0 0 100 20');svg.setAttribute('preserveAspectRatio','none');
+      svg.innerHTML=`<path d="M2 14 Q 35 6, 65 11 T 98 7" stroke="${ulCol}" stroke-width="7.5" vector-effect="non-scaling-stroke"/>`;
+      inner.append(svg);
+      ulPath=svg;svg.style.clipPath='inset(0 100% 0 0)'}}
   if(c.tail)tail=row('tail',c.tail,at);
   if(rtl)inner.dir='rtl'; // right-to-left scripts mirror the whole stack
   const last=Math.max(...rows.map(r=>r.at)); if(last>out)WARN.push(`caption at ${t0}s: a word appears (${last.toFixed(2)}s) after the caption leaves (${out}s)`);
@@ -62,6 +68,7 @@ function caption(sc,c,dark,layer){
       else if(r.anim==='none'){st(e,{opacity:t>=r.at?1:0})}
       else{p=prog(t,r.at,.42);const q=prog(t,r.at,.2),d=r.isH?Math.min(150,S*.75):70;st(e,{opacity:E.out(q),transform:`translateY(${u(d)*(1-E.back(p,1.35))}px)`,filter:q<1?`blur(${u(r.isH?16:10)*(1-q)}px)`:'none'})}}
     let y=0,o=1,b=0;const q=prog(t,out,.24);if(q>0){o=1-q;b=u(20)*q;y=u(18)*q}
+    if(ulPath){const up=E.out(prog(t,ulAt,.24));ulPath.style.clipPath=`inset(0 ${100*(1-up)}% 0 0)`;ulPath.style.opacity=up>0?1:0}
     if(c.moveTo){const m=E.expo(prog(t,c.moveTo.at,.7));y+=(c.moveTo.y-(c.y??.18))*H*m;if(c.moveTo.dropLead&&lead)lead.style.opacity=1-prog(t,c.moveTo.at,.12)}
     st(box,{opacity:o,transform:`translateY(${y}px)`,filter:b?`blur(${b}px)`:'none'})}}
 

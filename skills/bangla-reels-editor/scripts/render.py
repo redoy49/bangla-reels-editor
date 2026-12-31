@@ -181,6 +181,7 @@ def assets(P, base, work):
             if isinstance(x, dict): add(x.get("src"))
         for x in s.get("stops", []): add(x.get("src")); [add(y) for y in x.get("swap", [])]
         if s["type"] == "studio": add("prop:wand"); [add(c[0]) for c in (s.get("corners", [["prop:camera"], ["prop:folder"]]) or [])]
+        if s["type"] == "glasschart": add(s.get("iconImage"))
         if s["type"] != "glasschart": add(s.get("icon"))
         [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
     if P.get("bgImage") in (None, "auto") and P.get("style", "kinetic") == "kinetic" and P["_theme"].get("mode") != "dark" and os.path.exists(f"{SKILL}/assets/backgrounds/sky-white.jpg"):

@@ -34,7 +34,7 @@ This transcribes, studies the footage, picks the colour, directs the edit, revie
 
 `--lang` is the language actually spoken. Bangla full of English words is still `bn`. `auto` guesses, and mixed speech can fool it, so if the transcript reads like nonsense, run again with the right code.
 
-**3. Fix the words first.** Read `job/words.txt` against the meaning. Recognition always gets some wrong, and a misspelled headline is the worst mistake a reel can have. Put corrections in `job/fix.txt`, one `wrong=right` per line, then
+**3. Fix the words first.** Read `job/words.txt` against the meaning (and quickly check unclear names, prices, or numbers against the audio). Recognition can still get a few words wrong, and a misspelled headline is the worst mistake a reel can have. Put corrections in `job/fix.txt`, one `wrong=right` per line, then
 ```
 python3 SKILL/scripts/direct.py job/analysis.json --out job/plan.json --style neon --fix job/fix.txt
 ```
@@ -93,7 +93,7 @@ Every raw video is different. Match the style and optional toolbox to what the s
 
 ## Modern Toolbox (built-in, use only when helpful)
 
-- **Speech-to-Text (`analyze.py`):** `--stt faster-whisper` (default offline, `--whisper-model turbo`), `--stt elevenlabs` (`scribe_v3`), `--stt google` (`gemini-transcribe-1`).
+- **Speech-to-Text (`analyze.py`):** `--stt elevenlabs` (default, `scribe_v3` — auto-falls back to `gemini-transcribe-1` if key is missing or the request fails), `--stt google` (`gemini-transcribe-1`), or `--srt captions.srt`.
 - **Text-to-Speech (`tts.py`):** `--provider edge` (default free `bn-BD-PradeepNeural` / `bn-BD-NabanitaNeural` + `--srt`), `--provider elevenlabs` (`eleven_v4`), `--provider google` (`gemini-3.8-flash-tts`).
 - **Solid Glass & Liquid Glass UI (`engine/glass.css`):** First-priority glass classes for cards, badges, and panels. Light frosted defaults (`.light-liquid-glass`, `.light-solid-glass`, `.light-glass-pill` — **zero black cards or black backgrounds** in light mode), plus dark variants (`.solid-glass`, `.solid-glass-strong`, `.liquid-glass`, `.solid-glass-pill`) only when `"theme": "dark"` is explicitly requested.
 - **Default Background (`assets/backgrounds/sky-white.jpg`):** All light `kinetic` graphic, `props`, and `glasschart` scenes default to `"bgImage": "bg:sky-white"` (clean sky-blue to pure-white diagonal gradient, with horizontal flat bands turned off automatically). When a video calls for another brand/accent hue, generate or supply a **same-pattern soft pastel → pure white diagonal gradient (`1080×1920`)** matching that accent and pass `"bgImage": "path/to/bg.jpg"`.

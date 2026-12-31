@@ -42,7 +42,6 @@ Bangla Reels Editor's own code, sound effects, music beds, 3D props and backgrou
 | Part | Used for | Licence |
 | --- | --- | --- |
 | [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) | Cutting out the speaker | GPL-3.0 |
-| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Offline speech recognition (`turbo` default) | MIT |
 | [edge-tts](https://github.com/rany2/edge-tts) | Free Bangla text-to-speech (`tts.py` default) | LGPL-3.0 |
 | BiRefNet / IS-Net | Cutting out product photos (`cutout.py`) | Check each model's licence page |
 

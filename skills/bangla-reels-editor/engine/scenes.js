@@ -125,7 +125,7 @@ function blueprint(sc,root){mint(root);const L=el(root,'fill'),front=el(root,'fi
   return{dark:PLAN._theme.mode==='dark',behind:front,front,draw(t){const d=E.io(prog(t,t0,.65)),s=E.io(prog(t,sAt,D)),z=1+.02*(t-sc.start);sk.style.clipPath=`inset(0 ${100*(1-d)}% ${100*s}% 0)`;re.style.clipPath=`inset(${100*(1-s)}% 0 0 0)`;re.style.opacity=s>0?1:0;sh.style.opacity=E.out(prog(t,sAt+.1,.4));st(ln,{top:cy+h/2-h*s-u(4),opacity:s>0&&s<1?1:0});L.style.transformOrigin=`50% ${cy}px`;L.style.transform=`scale(${z})`;
     if(pe){const k=E.pop(prog(t,pp.at,.8));st(pe,{opacity:prog(t,pp.at,.1),transform:`scale(${lerp(.3,1,k)})`})}}}}
 
-/* ---------- glasschart: Solid/Liquid Glass card + Feather/Lucide icon + Chart.js/ECharts/Highcharts ---------- */
+/* ---------- glasschart: 4-layer Light/Dark Liquid Glass card + progressive assemble + Feather icon / Nano Banana image ---------- */
 function glasschart(sc,root){
   const isDark=(sc.theme==='dark')||(sc.theme!=='light'&&PLAN._theme.mode==='dark');
   let sh=null;
@@ -142,29 +142,74 @@ function glasschart(sc,root){
   const gClass=isDark?(sc.glass==='liquid'?'liquid-glass':'solid-glass-strong'):(sc.glass==='liquid'?'light-liquid-glass':'light-solid-glass');
   const pClass=isDark?'solid-glass-pill':'light-glass-pill';
   const titleCol=isDark?'#f8fafc':'#0f2d6b';
+  const subCol=isDark?'rgba(226,232,240,.82)':'#3b5580';
   const accent=sc.down?'#e11d48':(isDark?(PLAN._theme.hi||'#38bdf8'):(PLAN._theme.lo||'#1d4ed8'));
-  const cw=Math.round(W*.86),ch=Math.round(H*.38),cy=Math.round(H*.53);
-  const card=el(front,'abs '+gClass,{left:(W-cw)/2,top:cy-ch/2,width:cw,height:ch,padding:u(36),display:'flex',flexDirection:'column',gap:u(18)});
+  const cw=Math.round(W*.86),ch=Math.round(H*(sc.subtitle||sc.progress!=null||sc.timeline||sc.iconImage?.length?.44:.38)),cy=Math.round(H*.555);
+  const card=el(front,'abs '+gClass,{left:(W-cw)/2,top:cy-ch/2,width:cw,height:ch,padding:`${u(38)}px ${u(40)}px`,display:'flex',flexDirection:'column',justifyContent:'space-between',gap:u(18)});
+
+  // Layer 4: subtle giant watermark icon for depth
+  if(window.renderIcon&&!isDark){
+    const wm=el(card,'lg-wm');
+    wm.innerHTML=window.renderIcon(sc.icon||(sc.down?'trending-down':'trending-up'),{lib:sc.iconLib||'feather',size:Math.round(u(250)),color:accent,strokeWidth:1.3});
+  }
+
+  // Layer 1: top row (icon pill + title + optional status badge)
   const hdr=el(card,'',{display:'flex',alignItems:'center',gap:u(16),position:'relative',zIndex:1});
-  const icWrap=el(hdr,pClass,{width:u(58),height:u(58),display:'grid',placeItems:'center',flexShrink:0});
+  const icWrap=el(hdr,pClass,{width:u(60),height:u(60),display:'grid',placeItems:'center',flexShrink:0});
   if(window.renderIcon)icWrap.innerHTML=window.renderIcon(sc.icon||'trending-up',{lib:sc.iconLib||'feather',size:Math.round(u(30)),color:accent,strokeWidth:2.2});
-  el(hdr,'',{fontSize:u(36),fontWeight:700,color:titleCol,letterSpacing:'-.01em'},sc.title||'');
-  const chartBox=el(card,'',{flex:1,display:'flex',alignItems:'center',justifyContent:'center',willChange:'clip-path',position:'relative',zIndex:1});
+  el(hdr,'',{fontSize:u(36),fontWeight:700,color:titleCol,letterSpacing:'-.01em',flex:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'},sc.title||'');
+  const badgeEl=sc.badge?el(hdr,'lg-badge',isDark?{background:'rgba(56,189,248,.16)',color:'#7dd3fc',borderColor:'rgba(56,189,248,.3)'}:{},sc.badge):null;
+
+  // Layer 2: center content (chart OR hero metric + optional 3D icon + subtitle)
+  const chartBox=el(card,'',{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:u(14),willChange:'clip-path',position:'relative',zIndex:1});
   const hasSeries=Array.isArray(sc.values)&&sc.values.length>=2;
+  let mainEl=null,subEl=null,imgEl=null;
   if(hasSeries&&window.renderChart){
     const lbls=Array.isArray(sc.labels)&&sc.labels.length===sc.values.length?sc.labels:sc.values.map((_,i)=>String(i+1));
-    window.renderChart(chartBox,{lib:sc.chartLib||'chartjs',type:sc.chartType||'area',labels:lbls,values:sc.values,color:accent,width:Math.round(cw-u(76)),height:Math.round(ch-u(150))});
-  }else if(sc.metric!=null&&String(sc.metric).trim()!==''){
-    el(chartBox,'',{fontSize:u(124),fontWeight:700,color:accent,lineHeight:1.05,textAlign:'center',textShadow:isDark?`0 ${u(6)}px ${u(28)}px ${accent}55`:`0 ${u(8)}px ${u(24)}px rgba(29,78,216,.16)`},String(sc.metric));
-  }else if(window.renderIcon){
-    chartBox.innerHTML=window.renderIcon(sc.icon||(sc.down?'trending-down':'trending-up'),{lib:sc.iconLib||'feather',size:Math.round(u(130)),color:accent,strokeWidth:1.8});
+    window.renderChart(chartBox,{lib:sc.chartLib||'chartjs',type:sc.chartType||'area',labels:lbls,values:sc.values,color:accent,width:Math.round(cw-u(84)),height:Math.round(ch-u(190))});
+  }else{
+    if(sc.iconImage){
+      imgEl=img(chartBox,A(sc.iconImage),{width:u(sc.iconSize??210),height:u(sc.iconSize??210),objectFit:'contain',filter:'drop-shadow(0 '+u(14)+'px '+u(26)+'px rgba(29,78,216,.20))'});
+    }
+    if(sc.metric!=null&&String(sc.metric).trim()!==''){
+      mainEl=el(chartBox,'',{fontSize:u(sc.iconImage?96:124),fontWeight:850,color:accent,lineHeight:1.06,textAlign:'center',letterSpacing:'-.015em',textShadow:isDark?`0 ${u(6)}px ${u(28)}px ${accent}55`:`0 ${u(6)}px ${u(22)}px rgba(29,78,216,.14)`},String(sc.metric));
+    }else if(!sc.iconImage&&window.renderIcon){
+      mainEl=el(chartBox,'');mainEl.innerHTML=window.renderIcon(sc.icon||(sc.down?'trending-down':'trending-up'),{lib:sc.iconLib||'feather',size:Math.round(u(130)),color:accent,strokeWidth:1.8});
+    }
+    if(sc.subtitle){
+      subEl=el(chartBox,'',{fontSize:u(32),fontWeight:500,color:subCol,textAlign:'center',lineHeight:1.25},sc.subtitle);
+    }
   }
-  sfx(sc.start+.08,'whoosh',.65);sfx(sc.start+.28,'glint',.8);
+
+  // Layer 3: bottom progress bar OR timeline travel scale (zero dummy values!)
+  let fillEl=null,tlEl=null,tlFill=null;
+  if(Array.isArray(sc.timeline)&&sc.timeline.length===2){
+    tlEl=el(card,'',{display:'flex',flexDirection:'column',gap:u(10),position:'relative',zIndex:1});
+    const row=el(tlEl,'',{display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:u(26),fontWeight:700,color:subCol});
+    el(row,'',{},sc.timeline[0]);el(row,'',{color:accent},sc.timeline[1]);
+    const tr=el(tlEl,'lg-track');tlFill=el(tr,'lg-fill',{width:'0%'});
+  }else if(sc.progress!=null){
+    const tr=el(card,'lg-track',{position:'relative',zIndex:1});
+    fillEl=el(tr,'lg-fill',{width:'0%'});
+  }
+
+  // Progressive assemble SFX
+  sfx(sc.start+.08,'whoosh',.65);sfx(sc.start+.24,'glint',.75);if(badgeEl)sfx(sc.start+.18,'tick',.45);
   return{dark:isDark,behind:front,front,draw(t){
     if(sh)sh.draw(t-sc.start);
-    const p=E.back(prog(t,sc.start+.05,.55),.85);
-    card.style.opacity=prog(t,sc.start+.05,.22);
-    card.style.transform=`translateY(${u(48)*(1-p)}px) scale(${lerp(.94,1,p)})`;
+    const p=E.back(prog(t,sc.start+.04,.52),.8);
+    card.style.opacity=prog(t,sc.start+.04,.20);
+    card.style.transform=`translateY(${u(44)*(1-p)}px) scale(${lerp(.94,1,p)*(1+.018*prog(t,sc.start+.4,Math.max(.8,sc.end-sc.start)))})`;
+    // Staggered progressive assemble (icon/hdr -> badge -> main -> subtitle -> bar)
+    const ph=E.out(prog(t,sc.start+.08,.32));
+    hdr.style.opacity=ph;hdr.style.transform=`translateY(${u(14)*(1-ph)}px)`;
+    if(badgeEl){const pb=E.back(prog(t,sc.start+.16,.34),1.4);badgeEl.style.opacity=prog(t,sc.start+.16,.18);badgeEl.style.transform=`scale(${lerp(.6,1,pb)})`}
+    if(imgEl){const pi=E.pop(prog(t,sc.start+.14,.55));imgEl.style.opacity=prog(t,sc.start+.14,.18);imgEl.style.transform=`translateY(${u(18)*(1-pi)+u(5)*Math.sin((t-sc.start)*2.2)}px) scale(${lerp(.78,1,pi)})`}
+    if(mainEl){const pm=E.back(prog(t,sc.start+.20,.42),1.05);mainEl.style.opacity=prog(t,sc.start+.20,.20);mainEl.style.transform=`translateY(${u(22)*(1-pm)}px) scale(${lerp(.88,1,pm)})`}
+    if(subEl){const ps=E.out(prog(t,sc.start+.30,.32));subEl.style.opacity=ps;subEl.style.transform=`translateY(${u(12)*(1-ps)}px)`}
+    const barDur=Math.min(.75,Math.max(.35,(sc.end-sc.start)*.42));
+    if(fillEl){const pf=E.expo(prog(t,sc.start+.32,barDur));fillEl.style.width=`${Math.round(clamp(sc.progress,0,1)*100*pf)}%`}
+    if(tlFill){const pt=E.expo(prog(t,sc.start+.28,barDur));tlFill.style.width=`${Math.round(100*pt)}%`}
     if(hasSeries){
       const cp=E.io(prog(t,sc.start+.12,Math.min(.9,Math.max(.4,(sc.end-sc.start)*.55))));
       chartBox.style.clipPath=`inset(0 ${100*(1-cp)}% 0 0)`;
