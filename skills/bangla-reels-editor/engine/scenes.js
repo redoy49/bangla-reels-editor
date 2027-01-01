@@ -2,9 +2,34 @@
 /* Every scene function gets (sc, root) and returns {draw(t), dark, behind, front}.
    behind = layer under the cut-out person, front = layer on top. */
 const BG_TONES={peach:'bg-peach-soft',lav:'bg-lav-soft',amber:'bg-amber-soft',mint:'bg-mint-soft',white:'bg-white-soft'};
+// All 22 official Tailwind CSS color families: [50, 100, 600, 950, shadowRGB]
+const TW_PALETTES={
+  slate:['#f8fafc','#f1f5f9','#475569','#0f172a','71,85,105'],
+  gray:['#f9fafb','#f3f4f6','#4b5563','#030712','75,85,99'],
+  zinc:['#fafafa','#f4f4f5','#52525b','#09090b','82,82,91'],
+  neutral:['#fafafa','#f5f5f5','#525252','#0a0a0a','82,82,82'],
+  stone:['#fafaf9','#f5f5f4','#57534e','#0c0a09','87,83,78'],
+  red:['#fef2f2','#fee2e2','#dc2626','#450a0a','220,38,38'],
+  orange:['#fff7ed','#ffedd5','#ea580c','#431407','234,88,12'],
+  amber:['#fffbeb','#fef3c7','#d97706','#451a03','217,119,6'],
+  yellow:['#fefce8','#fef9c3','#ca8a04','#422006','202,138,4'],
+  lime:['#f7fee7','#ecfccb','#65a30d','#1a2e05','101,163,13'],
+  green:['#f0fdf4','#dcfce7','#16a34a','#052e16','22,163,74'],
+  emerald:['#ecfdf5','#d1fae5','#059669','#022c22','5,150,105'],
+  teal:['#f0fdfa','#ccfbf1','#0d9488','#042f2e','13,148,136'],
+  cyan:['#ecfeff','#cffafe','#0891b2','#083344','8,145,178'],
+  sky:['#f0f9ff','#e0f2fe','#0284c7','#082f49','2,132,199'],
+  blue:['#eff6ff','#dbeafe','#2563eb','#172554','37,99,235'],
+  indigo:['#eef2ff','#e0e7ff','#4f46e5','#1e1b4b','79,70,229'],
+  violet:['#f5f3ff','#ede9fe','#7c3aed','#2e1065','124,58,237'],
+  purple:['#faf5ff','#f3e8ff','#9333ea','#3b0764','147,51,234'],
+  fuchsia:['#fdf4ff','#fae8ff','#c026d3','#4a044e','192,38,211'],
+  pink:['#fdf2f8','#fce7f3','#db2777','#500724','219,39,119'],
+  rose:['#fff1f2','#ffe4e6','#e11d48','#4c0519','225,29,72'],
+};
 // Unlimited procedural soft pastel -> #FFFFFF diagonal gradients in the exact Specular Glass recipe
 function randPastelBg(seed){const r=rnd(seed||1),h=Math.round(r()*360),s=Math.round(78+r()*16),l=Math.round(92+r()*3),ang=Math.round(125+r()*30),stop=Math.round(74+r()*6);return`linear-gradient(${ang}deg,hsl(${h},${s}%,${l}%) 0%,#FFFFFF ${stop}%)`}
-const mint=(root,band)=>{const tone=band?.bgTone||PLAN.bgTone;if(PLAN.bgImage&&!tone){img(root,A(PLAN.bgImage),{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'})}else if(tone&&BG_TONES[tone]){el(root,'fill '+BG_TONES[tone])}else{const seed=Math.round(((band?.start??0)+1)*997+(PLAN._theme?.hue??137)*13);el(root,'fill',{background:randPastelBg(seed)})}};
+const mint=(root,band)=>{const tone=band?.bgTone||PLAN.bgTone;if(PLAN.bgImage&&!tone){img(root,A(PLAN.bgImage),{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'})}else if(tone&&BG_TONES[tone]){el(root,'fill '+BG_TONES[tone])}else if(tone&&TW_PALETTES[tone]){el(root,'fill',{background:`linear-gradient(135deg,${TW_PALETTES[tone][1]} 0%,#FFFFFF 76%)`})}else{const seed=Math.round(((band?.start??0)+1)*997+(PLAN._theme?.hue??137)*13);el(root,'fill',{background:randPastelBg(seed)})}};
 function bandFx(sc,root){const b=(sc.band===false||(PLAN.bgImage&&sc.band!==true))?null:el(root,'band');const y1=(sc.band?.y??.585)*H,h=(sc.band?.h??.172)*H,at=sc.band?.at??sc.start+.12;
   return t=>{if(b){const p=E.expo(prog(t,at,.6));st(b,{top:y1-h*p,height:h*p,opacity:prog(t,at,.15)})}}}
 
@@ -154,22 +179,23 @@ function glasschart(sc,root){
     mint:{cls:'card-mint',title:'#064e3b',sub:'#065f46',accent:'#2f8f6b'},
     white:{cls:'card-white',title:'#0f2d6b',sub:'#3b5580',accent:'#1d4ed8'},
   };
+  const cw=Math.round(W*.86),ch=Math.round(H*(sc.subtitle||sc.progress!=null||sc.timeline||sc.iconImage?.length?.44:.38)),cy=Math.round(H*.555);
   const variant=sc.card||sc.tone||PLAN.cardTone||'white';
   const styleMode=sc.cardStyle||sc.glass||'specular';
-  const ct=CARD_TONES[variant]||CARD_TONES.white;
-  let gClass;
+  const tw=TW_PALETTES[variant];
+  const ct=CARD_TONES[variant]||(tw?{cls:'card-white',title:tw[3],sub:tw[2],accent:tw[2]}:CARD_TONES.white);
+  let gClass,cardCss={left:(W-cw)/2,top:cy-ch/2,width:cw,height:ch,padding:`${u(38)}px ${u(40)}px`,display:'flex',flexDirection:'column',justifyContent:'space-between',gap:u(18)};
   if(isDark)gClass=sc.glass==='liquid'?'liquid-glass':'solid-glass-strong';
-  else if(styleMode==='shadow-xs')gClass='card-shadow-xs'+(variant!=='white'&&CARD_TONES[variant]?' '+variant:'');
+  else if(styleMode==='shadow-xs'){gClass='card-shadow-xs'+(variant!=='white'&&CARD_TONES[variant]?' '+variant:'');if(!CARD_TONES[variant]&&tw)cardCss.background=tw[0]}
   else if(styleMode==='frosted')gClass='card-frosted';
   else if(styleMode==='liquid')gClass='light-liquid-glass';
   else if(styleMode==='solid')gClass='light-solid-glass';
-  else gClass=ct.cls; // Specular Glass (Default)
+  else{gClass=ct.cls;if(!CARD_TONES[variant]&&tw){cardCss.background=`linear-gradient(155deg,#FFFFFF 0%,${tw[0]} 52%,${tw[1]} 100%)`;cardCss.boxShadow=`0 0 0 1px rgba(${tw[4]},.16),0 1px 2px rgba(20,33,61,.04),0 8px 20px -6px rgba(${tw[4]},.16),inset 0 1.5px 0 #FFFFFF`;cardCss.color=tw[3]}}
   const pClass=isDark?'solid-glass-pill':'light-glass-pill';
   const titleCol=isDark?'#f8fafc':ct.title;
   const subCol=isDark?'rgba(226,232,240,.82)':ct.sub;
   const accent=sc.down?'#e11d48':(isDark?(PLAN._theme.hi||'#38bdf8'):(styleMode==='liquid'||styleMode==='solid'?(PLAN._theme.lo||'#1d4ed8'):ct.accent));
-  const cw=Math.round(W*.86),ch=Math.round(H*(sc.subtitle||sc.progress!=null||sc.timeline||sc.iconImage?.length?.44:.38)),cy=Math.round(H*.555);
-  const card=el(front,'abs '+gClass,{left:(W-cw)/2,top:cy-ch/2,width:cw,height:ch,padding:`${u(38)}px ${u(40)}px`,display:'flex',flexDirection:'column',justifyContent:'space-between',gap:u(18)});
+  const card=el(front,'abs '+gClass,cardCss);
 
   // Layer 4: subtle giant watermark icon for depth
   if(window.renderIcon&&!isDark){
