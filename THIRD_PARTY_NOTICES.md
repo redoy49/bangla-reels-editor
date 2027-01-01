@@ -1,6 +1,6 @@
 # Third-party notices
 
-Bangla Reels Editor's own code, sound effects, music beds, 3D props and background scenes are under the [MIT License](LICENSE) (upstream base derived from Kinetic Reel Editor). The parts below belong to other authors and keep their own licences.
+Bangla Reels Editor's own code, sound effects, music beds, and background scenes are under the [MIT License](LICENSE) (upstream base derived from Kinetic Reel Editor). The parts below belong to other authors and keep their own licences.
 
 ## Bundled in this repository
 

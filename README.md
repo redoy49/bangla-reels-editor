@@ -82,7 +82,7 @@ Seven example clips cover the six base styles. `neon` and `canvas` share the sam
 
 | Style | Look | Good for |
 | --- | --- | --- |
-| `kinetic` | Large gradient words, 3D props, maps, frosted glass cards | Offers, stories, ads |
+| `kinetic` | Large gradient words, glass cards, maps, brand logos | Offers, stories, ads |
 | `neon` | Dark violet room, glowing blue type, glass panels | Tech, AI, business |
 | `glow` | Natural footage, lit yellow words, whip cuts | Vlogs, food, travel, products |
 | `canvas` | Flat red or white world with camera travel and list bars | Tips, tools, step lists |

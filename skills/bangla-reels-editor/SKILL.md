@@ -119,7 +119,7 @@ If the user asks for the original look, use `"accent": "green"`.
 
 ## Pictures
 
-Works with none. Ask for photos only when the video is about something specific the user must supply. 38 recolourable 3D props are bundled (`prop:name`): bell books briefcase bulb burger calendar calendar2026 calendar2027 camera cash chart chartdown chat clock coins cooler folder globe gradcap headset hourglass house ice keyboard laptop lock magnifier mic nib passport plane rocket rope shield shop target trophy wand.
+Works with none. Ask for photos only when the video is about something specific the user must supply. The legacy 38 3D props have been removed; use **Feather/Lucide icons**, the **61 official brand SVG logos** (`logo:chatgpt`, `logo:notion`, `logo:shopify`, etc.), or your own cutout images.
 
 `python3 SKILL/scripts/cutout.py photo.jpg item.png` turns a product photo into a prop. If an image generation tool is connected, use it for realistic b-roll. Never present an invented picture as the user's real product, customer or place.
 

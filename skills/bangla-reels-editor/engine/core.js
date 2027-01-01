@@ -26,6 +26,6 @@ const PXK=new Set(['opacity','zIndex','fontWeight','flex','scale','lineHeight'])
 function st(e,css){for(const k in css){const v=css[k];e.style[k]=typeof v==='number'&&!PXK.has(k)?v+'px':v}}
 const u=x=>x*U;
 const img=(parent,src,css={},cls='')=>{const i=el(parent,cls,css,'','img');i.src=src;PEND.push(i.decode().catch(()=>WARN.push('image failed to load: '+src)));return i};
-// asset lookup: "prop:hourglass" -> bundled, anything else was resolved to a file URL by render.py
+// asset lookup: "logo:chatgpt" / "bg:sky-white" -> bundled, anything else resolved to a file URL by render.py
 const A=src=>(PLAN._assets&&PLAN._assets[src])||src;
 // colours arrive ready-made from scripts/palette.py as PLAN._theme

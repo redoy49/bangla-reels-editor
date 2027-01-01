@@ -53,7 +53,7 @@ def plan(style, F, bounds, H):
         for c in C: c.pop("_a", None)
         s = {"type": "talk", "start": bounds[k], "end": bounds[k + 1], "captions": list(C), "elements": list(E), "zoom": z, "focus": [.5, .36], **x}; S.append(s); return s
     def scene(k, type_, **x): s = {"type": type_, "start": bounds[k], "end": bounds[k + 1], **x}; S.append(s); return s
-    prop = lambda f: (lambda p: "prop:" + p if p else None)(H["pickp"](f["props"], f["txt"])) if f["props"] else None
+    prop = lambda f: None  # legacy 38 3D props removed; use Feather/Lucide icons, brand SVGs, or user images
     pool = []; serious = bool(SERIOUS.search(" ".join(f["txt"] for f in F)))
     for f in F:
         for p in f["props"]:
@@ -74,7 +74,6 @@ def plan(style, F, bounds, H):
             elif num and 0 < len(num) <= 5:
                 rest = [w for w in f["ws"] if w not in f["hero"]]; i = f["ws"].index(f["hero"][0]); after = f["ws"][i + len(f["hero"]):]; C = caps({"ws": after}, b) if len(after) > 1 else ([{"at": r2(rest[0]["s"]), "hero": W(rest[-3:])}] if rest else []); talk(k, C, [{"type": "giant", "at": r2(f["hero"][0]["s"] - .05), "text": num, "depth": True}]); why = f"the number {num} stands behind the head"
             elif room and n <= 5 and d < 2.6 and used["orbit"] < 3: scene(k, "orbit", **broken(f), closeAt=r2(min(f["ws"][-1]["s"] + .15, b - .6))); why = "a short line gets the orbit"; used["orbit"] += 1
-            elif room and len(pool) >= 4 and not used["wall"] and k > N * .4 and d > 1.4: scene(k, "wall", items=[{"src": "prop:" + p} for p in pool[:6 if len(pool) >= 6 else 4]], captions=[]); used["wall"] += 1; why = "everything mentioned so far, as posters"
             elif room and f["props"] and used["orbit_p"] < 2: p = prop(f); p and scene(k, "orbit", src=p, **broken(f), y=.46, closeAt=r2(a + .55)); used["orbit_p"] += 1; why = f"object: {p}"; p or talk(k, C)
             else:
                 m = ["bar", "cap", "scatter", "cap", "box"][cyc % 5]; cyc += 1
@@ -136,7 +135,6 @@ def plan(style, F, bounds, H):
                 else: scene(k, "clean", mode="big", **lead, big=hwords); post and S[-1].update(sub=W(post)); p and S[-1].update(obj=p, objAt=r2(a + .15))
             else:
                 E = []
-                if len(f["props"]) > 1 and d > 1.6: E = [{"type": "minicards", "at": r2(hw[0]["s"] - .1), "items": [{"src": "prop:" + q, "text": q.capitalize(), "at": r2(hw[0]["s"] - .1 + j * .3)} for j, q in enumerate(f["props"][:3])]}] if all(re.search(r"\b" + q, f["txt"], re.I) for q in f["props"][:3]) else []
                 if E: C = []; why = "a picture card for each thing named"
                 elif k == 0 or (used["talk"] % 3 == 2 and len(hl) <= 12): E = [{"type": "focus", "at": r2(hw[0]["s"] - .1)}] + ([{"type": "behind", "at": r2(hw[0]["s"] - .03), "words": hwords["words"], "depth": True}] if k and len(hl) <= 12 else []); why = "camera brackets lock on to the speaker"
                 used["talk"] += 1; talk(k, C, E); why = why or "caption"

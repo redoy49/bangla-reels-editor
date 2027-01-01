@@ -1,5 +1,5 @@
 - Fonts: `SolaimanLipi` (free Bangla font; Regular + Bold), `Noto Sans Bengali`, `Noto Serif Bengali`, `Tiro Bangla`, `Anek Bangla`, `Inter`, `Montserrat`, `Anybody`, `Barlow Condensed`, `Jost`, `Arimo`, `Pinyon Script`, and `Allura` (SIL OFL 1.1 texts in `assets/fonts/`).
-- Sound effects, music beds, 3D props, and background scenes (`assets/scenes`): made for this skill (`scripts/make_sfx.py`, `make_library.py`, `make_music.py`, `props_source.js`), with no samples from other libraries. Free to use in commercial videos.
+- Sound effects, music beds, and background scenes (`assets/scenes`): made for this skill (`scripts/make_sfx.py`, `make_library.py`, `make_music.py`), with no samples from other libraries. Free to use in commercial videos. (Legacy 38 3D props removed.)
 - Maps: Natural Earth via `world-atlas` (public domain data, ISC). `d3-geo` and `topojson-client`: ISC.
 - Icons (`engine/vendor/icons/`): `Feather` (MIT), `Lucide` (ISC).
 - Charts (`engine/vendor/charts/`): `Chart.js` (MIT), `ECharts` (Apache-2.0), `Lightweight Charts` (Apache-2.0), `D3` (ISC), `AntV G2` (MIT), `Frappe Charts` (MIT), `Highcharts` (free for personal/non-commercial use; requires commercial license for paid products).

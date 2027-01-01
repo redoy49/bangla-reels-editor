@@ -193,27 +193,13 @@ while k < N and style == "kinetic":
             sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "glass": "liquid", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "down": down, "title": show(f["hero"]), "metric": _lbls[0], "captions": [cap(f, .16, k)]}
             S.append(sc); log_.append((sc, "auto Light Liquid Glass metric card (single spoken value)")); gr += 1; k += 1; continue
     if f["props"] and not force and not f["weak"] and d > .95:
-        # neighbouring short phrases with their own ideas become one list scene
-        run_ = [k]
-        while len(run_) < 3 and run_[-1] + 1 < N - 1 and F[run_[-1] + 1]["direct"] and set(F[run_[-1] + 1]["props"]) - set(sum((F[r]["props"] for r in run_), [])) and bounds[run_[-1] + 2] - bounds[run_[-1] + 1] < 1.9 and d < 1.9 and bounds[run_[-1] + 2] - s0 < 4.3: run_.append(run_[-1] + 1)
-        if len(run_) >= 2:
-            its = []
-            for r in run_:
-                p = pickp(F[r]["props"], show(F[r]["hero"]))
-                if p: g = [w for w in F[r]["hero"] if not NEG.match(clean(w["w"]))][:2] or F[r]["hero"]; its.append({"src": "prop:" + p, "at": round(max(bounds[r] + .05, g[0]["s"] - .1), 2), "label": {"text": show(g), "words": part(g)["words"], "anim": "letters" if len(g) == 1 and len(show(g)) < 9 else "rise"}})
-            if len(its) >= 2:
-                e = bounds[run_[-1] + 1]; sc = {"type": "props", "start": s0, "end": e, "items": its}; lead = next((F[r]["lead"] for r in run_ if F[r]["lead"]), None)
-                if lead and not all(is_stop(clean(w['w'])) or clean(w['w']).lower() in CONJ for w in lead[-2:]): sc["captions"] = [{"at": round(lead[0]["s"], 2), "y": .15, "hero": part(lead[-2:])}]
-                S.append(sc); log_.append((sc, "a list: one object per idea")); gr += 1; k = run_[-1] + 1; continue
-            for x in its: used[x["src"][5:]] -= 1
+        _ICON_MAP = {"coins": "dollar-sign", "cash": "dollar-sign", "chart": "trending-up", "chartdown": "trending-down", "clock": "clock", "hourglass": "clock", "globe": "globe", "laptop": "cpu", "keyboard": "terminal", "target": "target", "trophy": "award", "shop": "shopping-bag", "books": "book-open", "gradcap": "book", "lock": "lock", "mic": "mic", "camera": "camera", "chat": "message-circle", "bulb": "sun", "shield": "shield", "rocket": "zap", "briefcase": "briefcase", "bell": "bell", "calendar": "calendar", "calendar2026": "calendar", "calendar2027": "calendar", "house": "home", "plane": "navigation", "passport": "map-pin", "magnifier": "search", "folder": "folder", "headset": "headphones"}
         p = pickp(f["props"], f["txt"])
         if p:
-            en = ent[ei % len(ent)]; ei += 1; it = {"src": "prop:" + p, "at": round(s0 + .08, 2), "size": .72, "y": .53, "enter": en}; sc = {"type": "props", "start": s0, "end": s1, "band": False, "items": [it], "captions": [cap(f, .17, k)]}
-            if f["neg"] and d > 1.2:
-                n = next(w for w in f["ws"] if NEG.match(clean(w["w"]))); 
-                if n["s"] - s0 > .7: it.update(out=round(min(n["s"] + .3, s1 - .35), 2), exit="dust")
-                negpill(f, sc)
-            S.append(sc); log_.append((sc, f"'{show(f['hero'])}' reads as {p}" + (", turns to dust on the negative" if it.get("exit") else ""))); gr += 1; k += 1; continue
+            down = (p == "chartdown")
+            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "glass": "liquid", "icon": _ICON_MAP.get(p, "star"), "iconLib": "feather", "down": down, "title": show(f["hero"]), "captions": [cap(f, .16, k)]}
+            if f["neg"]: negpill(f, sc)
+            S.append(sc); log_.append((sc, f"'{show(f['hero'])}' -> Light Liquid Glass + Feather icon ({_ICON_MAP.get(p, 'star')})")); gr += 1; k += 1; continue
     if photos and not force and (k % 3 == 1) and d > 1.2: ph = photos[used["photo"] % len(photos)]; used["photo"] += 1; sc = {"type": "photo", "start": s0, "end": s1, "src": ph, "fx": "rain" if f["neg"] else "dust", "captions": [cap(f, .16, k)]}; S.append(sc); log_.append((sc, "b-roll photo: check it fits the words")); gr += 1; k += 1; continue
     if S[-1]["type"] == "talk" and len(S) > 1 and S[-2]["type"] == "talk" and d > .95 and not force and not f["weak"]: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "text only: breaks up a run of speaker shots")); gr += 1; k += 1; continue
     if faceless: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "faceless kinetic scene")); gr += 1; k += 1; continue

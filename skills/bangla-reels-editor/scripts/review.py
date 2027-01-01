@@ -126,7 +126,7 @@ run_ = 0
 for i, s in enumerate(S):
     run_ = run_ + 1 if s["type"] == "talk" else 0
     if run_ == 4: tip.append(f"four speaker shots in a row at scene {i-3}: put a graphic between them")
-pr = Counter(x["src"] for s in S for x in s.get("items", []) if x["src"].startswith("prop:"))
+pr = Counter(x["src"] for s in S for x in s.get("items", []) if str(x.get("src", "")).startswith("logo:"))
 for k, v in pr.items():
     if v > 1: tip.append(f"{k} is used {v} times: swap one")
 an = Counter(x for x, _ in anims)

@@ -152,10 +152,7 @@ def assets(P, base, work):
         if not s or s in A: return
         r, _, frag = s.partition("#")
         if r.startswith("prop:"):
-            p = f"{SKILL}/assets/props/{r[5:]}.webp"
-            if not os.path.exists(p): die(f"no bundled prop '{r[5:]}'. Available: " + ", ".join(sorted(f[:-5] for f in os.listdir(f'{SKILL}/assets/props') if f.endswith('.webp'))))
-            if r[5:] not in palette.KEEP_COLOR and P["_theme"].get("recolorProps", True) and palette.dh(P["_theme"]["hue"], 140) > 12:
-                q = f"{work}/prop_{r[5:]}_{sha(P['_theme']['hue'], P['_theme']['lo'])}.webp"; os.path.exists(q) or palette.recolor_prop(p, q, P["_theme"]["hue"], P["_theme"]["lo"]); p = q
+            die(f"bundled 3D prop '{r[5:]}' was removed. Use Feather/Lucide icons, 'logo:<name>' (61 brand SVGs), or a custom cutout image.")
         elif r.startswith("scene:"): p = f"{SKILL}/assets/scenes/{r[6:]}.jpg"
         elif r.startswith("bg:"): p = f"{SKILL}/assets/backgrounds/{r[3:]}.jpg"
         elif r.startswith("logo:"):
@@ -185,7 +182,9 @@ def assets(P, base, work):
         for x in s.get("items", []) + s.get("tiles", []) + [y for e in s.get("elements", []) for y in e.get("items", [])]:
             if isinstance(x, dict): add(x.get("src"))
         for x in s.get("stops", []): add(x.get("src")); [add(y) for y in x.get("swap", [])]
-        if s["type"] == "studio": add("prop:wand"); [add(c[0]) for c in (s.get("corners", [["prop:camera"], ["prop:folder"]]) or [])]
+        if s["type"] == "studio":
+            if s.get("wandSrc"): add(s["wandSrc"])
+            [add(c[0]) for c in (s.get("corners") or []) if c and c[0]]
         if s["type"] == "glasschart": add(s.get("iconImage"))
         if s["type"] != "glasschart": add(s.get("icon"))
         [add(e["src"]) for e in s.get("elements", []) if e.get("src")]
