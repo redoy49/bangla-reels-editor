@@ -36,6 +36,9 @@ Bangla Reels Editor's own code, sound effects, music beds, 3D props and backgrou
 | Animate.css | `skills/bangla-reels-editor/engine/vendor/motion/animate.min.css` | MIT |
 | Three.js | `skills/bangla-reels-editor/engine/vendor/motion/three.min.js` | MIT |
 | Shot recipes (124 cards) | `skills/bangla-reels-editor/references/shot-recipes/` | Adapted from [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) |
+| Brand SVG logos (61 marks) | `skills/bangla-reels-editor/assets/logos/` | From [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) (MIT); see `assets/logos/CREDITS.md` |
+| Measured easing curves (12) + `logScale` | `skills/bangla-reels-editor/engine/core.js` | Curves from [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) (Apache-2.0); `logScale`/`expoOut` from [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) (MIT) |
+| Post-render QA check (`look.py`) | `skills/bangla-reels-editor/scripts/look.py` | Adapted in spirit from [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) (Apache-2.0) |
 
 ## Downloaded on first use, not included here
 

@@ -59,25 +59,25 @@ function caption(sc,c,dark,layer){
     if(c.y!=null&&!c._auto&&(c.y-bh/H/2<.03||c.y+bh/H/2>.96))WARN.push(`caption at ${t0}s is too close to the top/bottom edge`)}});
   return t=>{const vis=t>=t0-.02&&t<out+.3;box.style.display=vis?'flex':'none';if(!vis)return;
     for(const r of rows){const e=r.e;let p;
-      if(r.anim==='letter'){p=prog(t,r.at,.34);const s=p<=0?0:E.back(p,1.1);st(e,{opacity:p>0?1:0,transform:`translate(${u(34)*(1-E.out(p))}px,${u(10)*(1-p)}px) scale(${Math.max(.001,lerp(.12,1,s))})`,filter:'none'})}
-      else if(r.anim==='drift'){p=prog(t,r.first??r.at,.62);const q=prog(t,r.first??r.at,.16);st(e,{opacity:q,transform:`translateX(${(rtl?-1:1)*u(125)*(1-E.expo(p))}px)`,filter:q<1?`blur(${u(12)*(1-q)}px)`:'none'})}
-      else if(r.anim==='slide'){p=prog(t,r.at,.5);const q=prog(t,r.at,.2);st(e,{opacity:q,transform:`translateX(${u(190)*(1-E.back(p,.9))}px)`,filter:q<1?`blur(${u(14)*(1-q)}px)`:'none'})}
-      else if(r.anim==='slam'){p=prog(t,r.at,.24);const q=prog(t,r.at,.1);st(e,{opacity:q,transform:`scale(${lerp(2.5,1,E.expo(p))})`,filter:p<.55?`blur(${u(18)*(1-p/.55)}px)`:'none'})}
-      else if(r.anim==='wipe'){p=E.io(prog(t,r.at,.46));st(e,{opacity:p>0?1:0,clipPath:p<1?`polygon(-5% -60%,${lerp(-12,118,p)}% -60%,${lerp(-24,106,p)}% 160%,-5% 160%)`:'none',transform:`translateX(${u(-26)*(1-p)}px)`})}
-      else if(r.anim==='count'){p=prog(t,r.at,.3);const q=prog(t,r.at,.12),d=e._dur??.8;if(e._count)e._count(E.out(prog(t,r.at,d)));const k=prog(t,r.at+d*.92,.3);st(e,{opacity:q,transform:`translateY(${u(70)*(1-E.back(p,1.2))}px) scale(${1+.07*Math.sin(Math.PI*k)})`,filter:q<1?`blur(${u(14)*(1-q)}px)`:'none'})}
+      if(r.anim==='letter'){p=prog(t,r.at,.34);const s=p<=0?0:E.back(p,1.1);st(e,{opacity:p>0?1:0,transform:`translate(${u(34)*(1-E.softLand(p))}px,${u(10)*(1-E.softLand(p))}px) scale(${Math.max(.001,lerp(.12,1,s))})`,filter:'none'})}
+      else if(r.anim==='drift'){p=prog(t,r.first??r.at,.56);const q=E.softLand(prog(t,r.first??r.at,.18));st(e,{opacity:q,transform:`translateX(${(rtl?-1:1)*u(125)*(1-E.expoOut(p))}px)`,filter:q<1?`blur(${u(12)*(1-q)}px)`:'none'})}
+      else if(r.anim==='slide'){p=prog(t,r.at,.48);const q=E.softLand(prog(t,r.at,.2));st(e,{opacity:q,transform:`translateX(${u(190)*(1-E.back(p,.9))}px)`,filter:q<1?`blur(${u(14)*(1-q)}px)`:'none'})}
+      else if(r.anim==='slam'){p=prog(t,r.at,.24);const q=E.snapSettle(prog(t,r.at,.12));st(e,{opacity:q,transform:`scale(${lerp(2.5,1,E.snapSettle(p))})`,filter:p<.55?`blur(${u(18)*(1-E.softLand(p/.55))}px)`:'none'})}
+      else if(r.anim==='wipe'){p=E.softInOut(prog(t,r.at,.44));st(e,{opacity:p>0?1:0,clipPath:p<1?`polygon(-5% -60%,${lerp(-12,118,p)}% -60%,${lerp(-24,106,p)}% 160%,-5% 160%)`:'none',transform:`translateX(${u(-26)*(1-p)}px)`})}
+      else if(r.anim==='count'){p=prog(t,r.at,.3);const q=E.softLand(prog(t,r.at,.14)),d=e._dur??.8;if(e._count)e._count(E.softLand(prog(t,r.at,d)));const k=prog(t,r.at+d*.92,.3);st(e,{opacity:q,transform:`translateY(${u(70)*(1-E.back(p,1.2))}px) scale(${1+.07*Math.sin(Math.PI*k)})`,filter:q<1?`blur(${u(14)*(1-q)}px)`:'none'})}
       else if(r.anim==='none'){st(e,{opacity:t>=r.at?1:0})}
-      else{p=prog(t,r.at,.42);const q=prog(t,r.at,.2),d=r.isH?Math.min(150,S*.75):70;st(e,{opacity:E.out(q),transform:`translateY(${u(d)*(1-E.back(p,1.35))}px)`,filter:q<1?`blur(${u(r.isH?16:10)*(1-q)}px)`:'none'})}}
-    let y=0,o=1,b=0;const q=prog(t,out,.24);if(q>0){o=1-q;b=u(20)*q;y=u(18)*q}
-    if(ulPath){const up=E.out(prog(t,ulAt,.24));ulPath.style.clipPath=`inset(0 ${100*(1-up)}% 0 0)`;ulPath.style.opacity=up>0?1:0}
-    if(c.moveTo){const m=E.expo(prog(t,c.moveTo.at,.7));y+=(c.moveTo.y-(c.y??.18))*H*m;if(c.moveTo.dropLead&&lead)lead.style.opacity=1-prog(t,c.moveTo.at,.12)}
+      else{p=prog(t,r.at,.42);const q=E.softLand(prog(t,r.at,.2)),d=r.isH?Math.min(150,S*.75):70;st(e,{opacity:q,transform:`translateY(${u(d)*(1-E.back(p,1.35))}px)`,filter:q<1?`blur(${u(r.isH?16:10)*(1-q)}px)`:'none'})}}
+    let y=0,o=1,b=0;const q=E.accelExit(prog(t,out,.28));if(q>0){o=1-E.softInOut(prog(t,out,.24));b=u(20)*q;y=u(22)*q}
+    if(ulPath){const up=E.softLand(prog(t,ulAt,.26));ulPath.style.clipPath=`inset(0 ${100*(1-up)}% 0 0)`;ulPath.style.opacity=up>0?1:0}
+    if(c.moveTo){const m=E.expoOut(prog(t,c.moveTo.at,.7));y+=(c.moveTo.y-(c.y??.18))*H*m;if(c.moveTo.dropLead&&lead)lead.style.opacity=1-E.accelExit(prog(t,c.moveTo.at,.16))}
     st(box,{opacity:o,transform:`translateY(${y}px)`,filter:b?`blur(${b}px)`:'none'})}}
 
 /* pill badge: a dot stretches into a capsule, then each word rises inside it */
 function pill(sc,c,layer){const t0=c.at,out=c.out??sc.end+1,fs=c.fontSize??58,e=el(layer,'pill '+(c.tone||'red'),{height:u(fs*1.72),fontSize:u(fs)}),inn=el(e,'',{});let w=0;if(joined(c.text||''))inn.dir='rtl';
   const ws=normWords(c,t0+.16,.11).map(([x,at],i)=>{return{e:el(inn,'w',i?{marginInlineStart:'.25em'}:{},x),at:Math.max(at,t0+.14)}});sfx(t0,c.sfx||'tick',.9);
   UPD.push({layout(){w=inn.offsetWidth+u(fs*1.15);const x=c.x??.5;st(e,{top:(c.y??.2)*H-u(fs*.86)});e._cx=(x==='left'?W*.07+w/2:x==='right'?W*.93-w/2:x*W);if(e._cx-w/2<0||e._cx+w/2>W)WARN.push(`pill at ${t0}s runs off the frame`)}});
-  return t=>{const v=t>=t0&&t<out+.25;e.style.display=v?'flex':'none';if(!v)return;const p=E.back(prog(t,t0,.30),1.5),h=u(fs*1.72),cw=Math.max(h*.5,lerp(h*.5,w,p)),q=prog(t,out,.2);
-    st(e,{width:cw,left:e._cx-cw/2,opacity:prog(t,t0,.1)*(1-q),filter:q>0?`blur(${u(14)*q}px)`:'none'});for(const r of ws){const k=prog(t,r.at,.28);st(r.e,{opacity:prog(t,r.at,.12),transform:`translateY(${u(fs)*(1-E.back(k,1.2))}px)`})}}}
+  return t=>{const v=t>=t0&&t<out+.25;e.style.display=v?'flex':'none';if(!v)return;const p=E.back(prog(t,t0,.30),1.5),h=u(fs*1.72),cw=Math.max(h*.5,lerp(h*.5,w,p)),q=E.accelExit(prog(t,out,.24));
+    st(e,{width:cw,left:e._cx-cw/2,opacity:E.softLand(prog(t,t0,.12))*(1-q),filter:q>0?`blur(${u(14)*q}px)`:'none'});for(const r of ws){const k=prog(t,r.at,.28);st(r.e,{opacity:E.softLand(prog(t,r.at,.14)),transform:`translateY(${u(fs)*(1-E.back(k,1.2))}px)`})}}}
 
 /* swinging price tag: drops in on a string and swings to rest */
 function tag(sc,c,layer){const t0=c.at,out=c.out??sc.end+1,w=600,h=545,x=(c.x??.5)*W;
@@ -92,5 +92,5 @@ function tag(sc,c,layer){const t0=c.at,out=c.out??sc.end+1,w=600,h=545,x=(c.x??.
 /* free image / logo / sticker overlay */
 function picture(sc,c,layer){const t0=c.at,out=c.out??sc.end+1,w=(c.w??.4)*W,wrap=el(layer,'abs',{left:(c.x??.5)*W-w/2,width:w});const i=img(wrap,A(c.src),{width:'100%',display:'block',borderRadius:u(c.radius??0),filter:c.shadow===false?'none':`drop-shadow(0 ${u(18)}px ${u(26)}px rgba(0,0,0,.28))`});sfx(t0,c.sfx||'glint',.8);
   UPD.push({layout(){st(wrap,{top:(c.y??.5)*H-wrap.offsetHeight/2})}});
-  return t=>{const v=t>=t0&&t<out+.25;wrap.style.display=v?'block':'none';if(!v)return;const p=E.pop(prog(t,t0,.75)),q=prog(t,out,.22);st(wrap,{opacity:prog(t,t0,.1)*(1-q),transform:`translateY(${Math.sin((t-t0)*1.6)*u(5)}px) scale(${lerp(.35,1,p)*(1-.1*q)}) rotate(${(c.rotate||0)+lerp(-14,0,E.out(prog(t,t0,.5)))}deg)`,filter:q?`blur(${u(16)*q}px)`:'none'})}}
+  return t=>{const v=t>=t0&&t<out+.25;wrap.style.display=v?'block':'none';if(!v)return;const p=E.pop(prog(t,t0,.72)),q=E.accelExit(prog(t,out,.26));st(wrap,{opacity:E.softLand(prog(t,t0,.14))*(1-q),transform:`translateY(${Math.sin((t-t0)*1.6)*u(5)}px) scale(${lerp(.35,1,p)*(1-.1*q)}) rotate(${(c.rotate||0)+lerp(-14,0,E.softLand(prog(t,t0,.5)))}deg)`,filter:q?`blur(${u(16)*q}px)`:'none'})}}
 const ELS={pill,tag,image:picture};

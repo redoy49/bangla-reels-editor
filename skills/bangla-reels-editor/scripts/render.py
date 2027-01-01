@@ -158,6 +158,10 @@ def assets(P, base, work):
                 q = f"{work}/prop_{r[5:]}_{sha(P['_theme']['hue'], P['_theme']['lo'])}.webp"; os.path.exists(q) or palette.recolor_prop(p, q, P["_theme"]["hue"], P["_theme"]["lo"]); p = q
         elif r.startswith("scene:"): p = f"{SKILL}/assets/scenes/{r[6:]}.jpg"
         elif r.startswith("bg:"): p = f"{SKILL}/assets/backgrounds/{r[3:]}.jpg"
+        elif r.startswith("logo:"):
+            name = r[5:]
+            p = f"{SKILL}/assets/logos/{name}.svg"
+            if not os.path.exists(p): die(f"no bundled logo '{name}'. Available: " + ", ".join(sorted(f[:-4] for f in os.listdir(f'{SKILL}/assets/logos') if f.endswith('.svg'))))
         else: p = os.path.join(base, r)
         if not os.path.exists(p): die(f"file not found: {r}")
         if p.lower().endswith(VID):
@@ -172,6 +176,7 @@ def assets(P, base, work):
         for p in s.get("posts", []) + ([s["post"]] if "post" in s else []): add(p["image"]); add(p.get("avatar"))
         if s["type"] == "blueprint": add(s["src"]); add(s["src"] + "#sketch"); add((s.get("person") or s.get("pop") or {}).get("src"))
         if s["type"] == "photo": add(s["src"])
+        if s["type"] == "textmask" and s.get("src"): add(s["src"])
         if s["type"] in ("orbit", "panel", "studio", "clean"): add(s.get("src"))
         if s["type"] == "scenic": add("scene:" + s.get("view", "garden")); [add(c["src"]) for c in s.get("cards", [])]
         if s["type"] in ("clean", "scenic"): add(s.get("obj"))
@@ -191,7 +196,7 @@ def assets(P, base, work):
     add(P.get("bgImage"))
     P["_assets"] = A; P["_broll"] = B
 
-REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "glasschart": [], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
+REQ = {"talk": [], "photo": ["src"], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "glasschart": [], "textmask": ["text"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
 def validate(P):
     S = P.get("scenes") or die("plan has no scenes"); t = 0
     for i, s in enumerate(S):
@@ -202,6 +207,7 @@ def validate(P):
         if abs(s["start"] - t) > .011: die(f"{n}: starts at {s['start']} but the previous scene ends at {t}. Scenes must follow each other with no gap")
         if s["end"] - s["start"] < .4: die(f"{n}: shorter than 0.4 s")
         if s["type"] in ("talk", "wave") and not P.get("source"): die(f"{n}: talk scenes need a 'source' video")
+        if s["type"] == "textmask" and not s.get("src") and not P.get("source"): die(f"{n}: textmask needs 'src' or a 'source' video")
         if s["type"] == "grid" and len(s["images"]) != 4: die(f"{n}: grid needs exactly 4 images")
         t = s["end"]
         for c in s.get("captions", []):

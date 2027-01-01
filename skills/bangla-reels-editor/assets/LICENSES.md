@@ -5,4 +5,6 @@
 - Charts (`engine/vendor/charts/`): `Chart.js` (MIT), `ECharts` (Apache-2.0), `Lightweight Charts` (Apache-2.0), `D3` (ISC), `AntV G2` (MIT), `Frappe Charts` (MIT), `Highcharts` (free for personal/non-commercial use; requires commercial license for paid products).
 - Motion & 3D (`engine/vendor/motion/`): `GSAP` (GreenSock Standard No-Charge License), `Anime.js` (MIT), `Motion` (MIT), `Animate.css` (MIT), `Three.js` (MIT).
 - Shot recipes (`references/shot-recipes/`): 124 categorized markdown recipe cards adapted from `Vincentwei1021/video-shotcraft`.
+- Brand SVG logos (`assets/logos/`): 61 official full-color brand marks from `Leonxlnx/cinetic` (MIT; see `assets/logos/CREDITS.md`).
+- Easing & post-render QA (`engine/core.js`, `scripts/look.py`): 12 measured curves and `look.py` design adapted from `Tejashmakwana/motionmaxxing` (Apache-2.0); `logScale`/`expoOut` from `Leonxlnx/cinetic` (MIT).
 - Downloaded on first use, not bundled: `Robust Video Matting` (GPL-3.0), `edge-tts` (LGPL-3.0), `BiRefNet` / `IS-Net` (check each model repo's licence).

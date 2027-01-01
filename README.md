@@ -187,11 +187,13 @@ The `glasschart` card builds up in four layers: a top row with a Feather icon pi
 
 The rest of the toolbox loads on demand inside `render.py` so normal talking clips stay light (pass `"libs": ["gsap", "three"]` in `plan.json` for custom scenes):
 
-- Feather Icons (`engine/icons.js`) by default, with Lucide Icons as fallback.
+- Feather Icons (`engine/icons.js`) by default, Lucide Icons as fallback, and 61 official full-color brand SVG marks in `assets/logos/` via `"logo:chatgpt"`, `"logo:notion"`, `"logo:shopify"`, `"logo:stripe"`, etc. (about 261 KB total).
+- 12 measured easing curves (`softLand`, `snapSettle`, `popOver`, `crashIn`, `accelExit`, `crashOut`, `softInOut`, and more) plus `logScale` zooms in `engine/core.js`. Optional `"type": "textmask"` plays video or photos inside large display text when explicitly requested.
 - Charts (`engine/charts.js`): `chartjs` (default), `echarts`, `highcharts`, `lightweight`, `d3`, `g2`, and `frappe`. Highcharts needs its own commercial license for paid products.
 - Motion and 3D (`engine/vendor/motion/`): GSAP, Anime.js, Motion, Animate.css, and Three.js, plus WebGL ambient backgrounds in `engine/shader.js` (`createShaderBg`).
 - 124 categorized shot recipe cards in `skills/bangla-reels-editor/references/shot-recipes/INDEX.md`.
 - Pre-render checks in `review.py` that flag duplicate consecutive words, trailing Bengali halants (`্`), repeated characters, and mixed Bangla/English digits as non-blocking `CONSIDER` hints.
+- Lightweight post-render checks in `scripts/look.py` (duration match, frozen stretches, end-hold, `-14 LUFS` loudness, and true peak) using only Python stdlib and FFmpeg.
 
 ## Reference files
 
