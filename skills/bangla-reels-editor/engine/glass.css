@@ -2,6 +2,7 @@
    Use .solid-glass for crisp, structured dark panels; .liquid-glass for glossy translucent depth. */
 
 :root {
+  --radius: calc(34 * var(--u));
   --sg-bg: rgba(18, 22, 32, 0.72);
   --sg-bg-strong: rgba(14, 17, 26, 0.88);
   --sg-border: rgba(255, 255, 255, 0.14);
@@ -154,3 +155,89 @@
   opacity: 0.065;
   pointer-events: none;
 }
+
+/* Specular Glass (Default Light Card System) */
+.card-peach, .grad-peach-soft {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #FFFFFF 0%, #FFF2EC 52%, #FFE5DA 100%);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(255, 90, 40, .14), 0 1px 2px rgba(20, 33, 61, .04), 0 8px 20px -6px rgba(255, 90, 40, .16), inset 0 1.5px 0 #FFFFFF;
+  border-radius: var(--radius);
+  color: #431407;
+}
+
+.card-lav, .grad-lav-soft {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #FFFFFF 0%, #F3F0FF 52%, #E8E2FF 100%);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(45, 43, 107, .12), 0 1px 2px rgba(20, 33, 61, .04), 0 8px 20px -6px rgba(45, 43, 107, .15), inset 0 1.5px 0 #FFFFFF;
+  border-radius: var(--radius);
+  color: #1e1b4b;
+}
+
+.card-amber {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #FFFFFF 0%, #FFF9E6 52%, #FFEFBF 100%);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(217, 119, 6, .18), 0 1px 2px rgba(20, 33, 61, .04), 0 8px 20px -6px rgba(217, 119, 6, .15), inset 0 1.5px 0 #FFFFFF;
+  border-radius: var(--radius);
+  color: #451a03;
+}
+
+.card-mint, .grad-mint {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #FFFFFF 0%, #ECFCF4 52%, #DAF7E8 100%);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(47, 143, 107, .14), 0 1px 2px rgba(20, 33, 61, .04), 0 8px 20px -6px rgba(47, 143, 107, .15), inset 0 1.5px 0 #FFFFFF;
+  border-radius: var(--radius);
+  color: #064e3b;
+}
+
+.card-white {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #FFFFFF 0%, #FAF9FF 55%, #F3F2FA 100%);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(20, 33, 61, .08), 0 1px 2px rgba(20, 33, 61, .04), 0 8px 20px -6px rgba(20, 33, 61, .09), inset 0 1.5px 0 #FFFFFF;
+  border-radius: var(--radius);
+  color: #0f2d6b;
+}
+
+/* Fallback #2: Borderless Shadow-XS */
+.card-shadow-xs {
+  position: relative;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(20, 33, 61, .05), 0 4px 10px -2px rgba(20, 33, 61, .06);
+  color: #0f2d6b;
+}
+.card-shadow-xs.peach { background: #FFF8F5; color: #431407; }
+.card-shadow-xs.lav   { background: #F7F5FF; color: #1e1b4b; }
+.card-shadow-xs.amber { background: #FFFBEB; color: #451a03; }
+.card-shadow-xs.mint  { background: #F3FCF7; color: #064e3b; }
+
+/* Fallback #3: Solid Frosted Glass */
+.card-frosted {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .66);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .88);
+  box-shadow: 0 8px 24px -6px rgba(20, 33, 61, .12), inset 0 1px 0 rgba(255, 255, 255, .95);
+  border-radius: var(--radius);
+  color: #0f2d6b;
+}
+
+/* Soft pastel -> white fallback backgrounds (used when no bgImage is provided) */
+.bg-peach-soft { background: linear-gradient(135deg, #FFEDE6 0%, #FFFFFF 76%); }
+.bg-lav-soft   { background: linear-gradient(135deg, #EEE9FF 0%, #FFFFFF 76%); }
+.bg-amber-soft { background: linear-gradient(135deg, #FFF5D6 0%, #FFFFFF 78%); }
+.bg-mint-soft  { background: linear-gradient(135deg, #E3FAEF 0%, #FFFFFF 78%); }
+.bg-white-soft { background: linear-gradient(180deg, #FAF9FF 0%, #FFFFFF 65%); }

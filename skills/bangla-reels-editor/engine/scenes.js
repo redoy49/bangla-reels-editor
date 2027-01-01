@@ -1,7 +1,8 @@
 'use strict';
 /* Every scene function gets (sc, root) and returns {draw(t), dark, behind, front}.
    behind = layer under the cut-out person, front = layer on top. */
-const mint=(root,band)=>{if(PLAN.bgImage){img(root,A(PLAN.bgImage),{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'})}else{el(root,'fill mint')}};
+const BG_TONES={peach:'bg-peach-soft',lav:'bg-lav-soft',amber:'bg-amber-soft',mint:'bg-mint-soft',white:'bg-white-soft'};
+const mint=(root,band)=>{const tone=band?.bgTone||PLAN.bgTone;if(PLAN.bgImage&&!band?.bgTone){img(root,A(PLAN.bgImage),{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'})}else if(tone&&BG_TONES[tone]){el(root,'fill '+BG_TONES[tone])}else{el(root,'fill mint')}};
 function bandFx(sc,root){const b=(sc.band===false||(PLAN.bgImage&&sc.band!==true))?null:el(root,'band');const y1=(sc.band?.y??.585)*H,h=(sc.band?.h??.172)*H,at=sc.band?.at??sc.start+.12;
   return t=>{if(b){const p=E.expo(prog(t,at,.6));st(b,{top:y1-h*p,height:h*p,opacity:prog(t,at,.15)})}}}
 
@@ -141,14 +142,30 @@ function glasschart(sc,root){
       sh=window.createShaderBg(cv,{colorA:'#090d16',colorB:PLAN._theme.lo||'#1d4ed8',colorC:'#4c1d95'});
     }
   }else{
-    mint(root);
+    mint(root,sc);
   }
   const front=el(root,'fill');
-  const gClass=isDark?(sc.glass==='liquid'?'liquid-glass':'solid-glass-strong'):(sc.glass==='liquid'?'light-liquid-glass':'light-solid-glass');
+  const CARD_TONES={
+    peach:{cls:'card-peach',title:'#431407',sub:'#7c2d12',accent:'#ea580c'},
+    lav:{cls:'card-lav',title:'#1e1b4b',sub:'#3730a3',accent:'#4f46e5'},
+    amber:{cls:'card-amber',title:'#451a03',sub:'#92400e',accent:'#d97706'},
+    mint:{cls:'card-mint',title:'#064e3b',sub:'#065f46',accent:'#2f8f6b'},
+    white:{cls:'card-white',title:'#0f2d6b',sub:'#3b5580',accent:'#1d4ed8'},
+  };
+  const variant=sc.card||sc.tone||PLAN.cardTone||'white';
+  const styleMode=sc.cardStyle||sc.glass||'specular';
+  const ct=CARD_TONES[variant]||CARD_TONES.white;
+  let gClass;
+  if(isDark)gClass=sc.glass==='liquid'?'liquid-glass':'solid-glass-strong';
+  else if(styleMode==='shadow-xs')gClass='card-shadow-xs'+(variant!=='white'&&CARD_TONES[variant]?' '+variant:'');
+  else if(styleMode==='frosted')gClass='card-frosted';
+  else if(styleMode==='liquid')gClass='light-liquid-glass';
+  else if(styleMode==='solid')gClass='light-solid-glass';
+  else gClass=ct.cls; // Specular Glass (Default)
   const pClass=isDark?'solid-glass-pill':'light-glass-pill';
-  const titleCol=isDark?'#f8fafc':'#0f2d6b';
-  const subCol=isDark?'rgba(226,232,240,.82)':'#3b5580';
-  const accent=sc.down?'#e11d48':(isDark?(PLAN._theme.hi||'#38bdf8'):(PLAN._theme.lo||'#1d4ed8'));
+  const titleCol=isDark?'#f8fafc':ct.title;
+  const subCol=isDark?'rgba(226,232,240,.82)':ct.sub;
+  const accent=sc.down?'#e11d48':(isDark?(PLAN._theme.hi||'#38bdf8'):(styleMode==='liquid'||styleMode==='solid'?(PLAN._theme.lo||'#1d4ed8'):ct.accent));
   const cw=Math.round(W*.86),ch=Math.round(H*(sc.subtitle||sc.progress!=null||sc.timeline||sc.iconImage?.length?.44:.38)),cy=Math.round(H*.555);
   const card=el(front,'abs '+gClass,{left:(W-cw)/2,top:cy-ch/2,width:cw,height:ch,padding:`${u(38)}px ${u(40)}px`,display:'flex',flexDirection:'column',justifyContent:'space-between',gap:u(18)});
 
