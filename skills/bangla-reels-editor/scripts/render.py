@@ -318,6 +318,15 @@ def mix(P, sfx, dur, base, work, out):
         e = np.abs(v).max(1); k = int(.02 * sr); e = np.array([e[i:i + k].max() for i in range(0, N, k)]); d = np.zeros_like(e); a = 0
         for i, q in enumerate(e): z = min(1, q / .08); a = a + (z - a) * (.35 if z > a else .035); d[i] = a
         duck = np.interp(np.arange(N), np.arange(len(d)) * k, 1 - .42 * d)[:, None].astype(np.float32); loop = lambda x: np.tile(x, (math.ceil(N / len(x)), 1))[:N]
+        # Silence-before-the-hit: brief -8 dB music dip ~0.22s before strong impacts
+        hits = [float(s.get("t", s.get("start", 0))) for s in sfx if s.get("name") in ("impact", "reject", "accept", "drop") or s.get("gain", 0) >= .85] + [float(x) for x in P.get("dips", [])]
+        if hits:
+            dip = np.ones(N, np.float32)
+            for ht in hits:
+                a0, a1, a2 = int(max(0, (ht - .24) * sr)), int(max(0, min(N, ht * sr))), int(min(N, (ht + .18) * sr))
+                if a1 > a0: dip[a0:a1] = np.minimum(dip[a0:a1], np.linspace(1.0, .38, a1 - a0, dtype=np.float32))
+                if a2 > a1: dip[a1:a2] = np.minimum(dip[a1:a2], np.linspace(.38, 1.0, a2 - a1, dtype=np.float32))
+            duck *= dip[:, None]
         if mu.get("file", "auto") == "auto":
             st = P.get("style", "kinetic"); pair = ("soft", "drive") if st == "kinetic" else (st + "_a", st + "_b"); BPMS = {"neon": 120, "glow": 100, "canvas": 113, "studio": 96, "aqua": 110}
             A, B = (loop(readwav(f"{SKILL}/assets/music/{n}." + ("flac" if st == "kinetic" else "ogg"))) for n in pair); bar = 4 * 60 / BPMS.get(st, 112); sw = mu.get("switchAt", dur * .5); sw = round(sw / bar) * bar; w = np.clip((np.arange(N) / sr - sw) / .06, 0, 1)[:, None].astype(np.float32); X = A * (1 - w) * .9 + B * w
@@ -328,7 +337,7 @@ def mix(P, sfx, dur, base, work, out):
     run(["ffmpeg", "-v", "error", "-y", "-i", t, "-af", (f"volume={-14-float(m['input_i']):.2f}dB," if np.isfinite(float(m["input_i"])) else "") + "alimiter=limit=0.86:attack=2:release=60:level=false", "-ar", sr, "-c:a", "pcm_s16le", out])
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--denoise", choices=("light", "full", "off"), help="voice noise reduction: light (default), full, or off"); ap.add_argument("--jobs", type=int, default=workers(4, .7)); ap.add_argument("--work"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--safezone", action="store_true", help="overlay Reels/TikTok UI safe-zone guides on --stills/--sheet"); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--denoise", choices=("light", "full", "off"), help="voice noise reduction: light (default), full, or off"); ap.add_argument("--jobs", type=int, default=workers(4, .7)); ap.add_argument("--work"); a = ap.parse_args()
     P = json.load(open(a.plan, encoding="utf-8")); base = os.path.dirname(os.path.abspath(a.plan)); work = os.path.abspath(a.work or os.path.join(base, ".render")); os.makedirs(work, exist_ok=True)
     if a.denoise is not None: P["denoise"] = a.denoise
     P["size"] = P.get("size", [1080, 1920]); P["fps"] = P.get("fps", 30)
@@ -380,7 +389,15 @@ def main():
         if times:
             ims = []
             for t in times:
-                im = cv2.imdecode(np.frombuffer(shot(g, cdp, t), np.uint8), 1); k = (1920 if len(times) == 1 else 640) / im.shape[0]; im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); cv2.putText(im, f"{t:.2f}", (8, 24), 0, .7, (0, 0, 0), 4); cv2.putText(im, f"{t:.2f}", (8, 24), 0, .7, (255, 255, 255), 2); ims.append(cv2.copyMakeBorder(im, 0, 0, 0, 6, 0, value=(120, 120, 120)))
+                im = cv2.imdecode(np.frombuffer(shot(g, cdp, t), np.uint8), 1)
+                if a.safezone:
+                    hh, ww = im.shape[:2]; ov = im.copy()
+                    cv2.rectangle(ov, (0, 0), (ww, int(hh * .10)), (0, 0, 220), -1)
+                    cv2.rectangle(ov, (0, int(hh * .80)), (ww, hh), (0, 0, 220), -1)
+                    cv2.rectangle(ov, (int(ww * .85), int(hh * .10)), (ww, int(hh * .80)), (0, 140, 255), -1)
+                    im = cv2.addWeighted(ov, .22, im, .78, 0)
+                    cv2.rectangle(im, (0, int(hh * .10)), (int(ww * .85), int(hh * .80)), (40, 220, 40), max(2, ww // 240))
+                k = (1920 if len(times) == 1 else 640) / im.shape[0]; im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); cv2.putText(im, f"{t:.2f}", (8, 24), 0, .7, (0, 0, 0), 4); cv2.putText(im, f"{t:.2f}", (8, 24), 0, .7, (255, 255, 255), 2); ims.append(cv2.copyMakeBorder(im, 0, 0, 0, 6, 0, value=(120, 120, 120)))
             per = min(len(ims), 6 if ims[0].shape[1] < 500 else 3)
             while len(ims) % per: ims.append(ims[0] * 0)
             o = a.out or os.path.join(work, "sheet.jpg"); cv2.imwrite(o, np.vstack([np.hstack(ims[i:i + per]) for i in range(0, len(ims), per)]), [1, 90]); print(o); return

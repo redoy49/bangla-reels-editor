@@ -28,8 +28,8 @@ function caption(sc,c,dark,layer){
     if(kind==='lead'&&part.align)st(line,{alignSelf:{left:'flex-start',center:'center',right:'flex-end'}[part.align]});
     if(isH)st(line,{alignSelf:{center:'center',right:'flex-end'}[part.align||c.align]||'flex-start'});
     ws.forEach(([w,at],i)=>{const word=el(line,'w',i?{marginInlineStart:isH?'.27em':'.25em'}:{});
-      if(isH&&anim==='letters'&&!noSplit(w)){graphemes(w).forEach((g,k)=>{const s=el(word,'g');el(s,'ink',{},g,'span');rows.push({e:s,at:at+k*(part.step??.095),anim:'letter',isH})});sfx(at,part.sfx||'tap',.95)}
-      else{const ik=isH?el(word,'ink',{},w,'span'):(word.textContent=w,word);if(isH&&anim==='count'&&/[0-9\u0966-\u096f\u09e6-\u09ef]/.test(w)){word._dur=part.dur??.8;word._count=counter(w,ik,word)}rows.push({e:word,at,anim:isH&&anim==='letters'?'rise':anim,isH,first:ws[0][1]});if(isH){if(anim==='slam'){sfx(at+.1,part.sfx||c.sfx||'impact',i?.6:.8);(sc._shake??=[]).push(at+.13)}else if(anim==='count'){for(let k=0;k<6;k++)sfx(at+k*.11,'tick',.35);sfx(at+(part.dur??.8)*.92,part.sfx||c.sfx||'tap',1.1)}else sfx(at+.03,part.sfx||c.sfx||'tap',i?.85:1)}}});
+      if(isH&&anim==='letters'&&!noSplit(w)){graphemes(w).forEach((g,k)=>{const s=el(word,'g');el(s,'ink',{},g,'span');rows.push({e:s,at:at+k*(part.step??.095),anim:'letter',isH})});sfx(at,part.sfx||'tap',.45)}
+      else{const ik=isH?el(word,'ink',{},w,'span'):(word.textContent=w,word);if(isH&&anim==='count'&&/[0-9\u0966-\u096f\u09e6-\u09ef]/.test(w)){word._dur=part.dur??.8;word._count=counter(w,ik,word)}rows.push({e:word,at,anim:isH&&anim==='letters'?'rise':anim,isH,first:ws[0][1]});if(isH){if(anim==='slam'){sfx(at+.1,part.sfx||c.sfx||'impact',i?.75:.95);(sc._shake??=[]).push(at+.13)}else if(anim==='count'){for(let k=0;k<6;k++)sfx(at+k*.11,'tick',.24);sfx(at+(part.dur??.8)*.92,part.sfx||c.sfx||'tap',1.0)}else sfx(at+.03,part.sfx||c.sfx||'tap',i?.42:.55)}}});
     return line};
   let lead,hero,tail,ulPath=null,ulAt=0,at=t0;
   if(c.lead){lead=row('lead',c.lead,at);at+=.18}

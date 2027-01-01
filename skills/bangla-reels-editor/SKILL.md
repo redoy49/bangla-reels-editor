@@ -46,7 +46,7 @@ Ask the user only when a name, price or number is truly unclear.
 Run review until there are no `FIX` lines and the score is 90 or more:
 ```
 python3 SKILL/scripts/review.py job/plan.json --analysis job/analysis.json
-python3 SKILL/scripts/render.py job/plan.json job/sheet.jpg --stills 0.8,2.6,5.1
+python3 SKILL/scripts/render.py job/plan.json job/sheet.jpg --stills 0.8,2.6,5.1 --safezone
 ```
 The score measures pace and timing, not taste. Do **not** pass `--render` or export `final.mp4` yet. Present to the user:
 - Corrected transcript summary (flag any unclear Bangla words/prices/names).

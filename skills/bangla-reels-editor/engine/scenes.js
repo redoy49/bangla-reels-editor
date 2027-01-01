@@ -33,7 +33,10 @@ function photo(sc,root){const cam=el(root,'fill',{transformOrigin:`${(sc.focus?.
     if(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);for(const[a,b,d,e]of D){if(sc.fx==='rain'){const y=((b+t*(1.5+d))%1.2-.1)*h,l=h*(.018+.03*d);c.strokeStyle=`rgba(225,240,235,${.12+.22*e})`;c.lineWidth=.8+d;c.beginPath();c.moveTo(a*w,y);c.lineTo(a*w-l*.06,y+l);c.stroke()}else{const y=((b-t*(.02+.03*d)+9)%1)*h,x=(a+.02*Math.sin(t*(.5+d)+e*6))*w;c.fillStyle=`rgba(255,255,240,${(.10+.35*e)*(.6+.4*Math.sin(t*2+e*9))})`;c.beginPath();c.arc(x,y,.8+2.4*d*d,0,7);c.fill()}}}}}}
 
 /* ---------- plain: mint canvas for text only ---------- */
-function plain(sc,root){mint(root);const b=sc.band?bandFx(sc,root):null,f=el(root,'fill');return{dark:PLAN._theme.mode==='dark',behind:f,front:f,draw(t){b&&b(t)}}}
+function plain(sc,root){mint(root);const bg=el(root,'fill',{pointerEvents:'none'}),sheen=el(bg,'fill',{opacity:.55}),b=sc.band?bandFx(sc,root):null,f=el(root,'fill');
+  return{dark:PLAN._theme.mode==='dark',behind:f,front:f,draw(t){b&&b(t);const p=clamp((t-sc.start)/Math.max(.5,sc.end-sc.start)),x=lerp(18,82,E.softInOut(p)),y=lerp(24,72,p);
+    sheen.style.background=`radial-gradient(62% 48% at ${x}% ${y}%,rgba(255,255,255,${PLAN._theme.mode==='dark'?.07:.34}),transparent 72%)`;
+    f.style.transform=`scale(${logScale(1,1.03,p)})`}}}
 
 /* ---------- grid: four options, a roaming selector, a verdict ---------- */
 function grid(sc,root){mint(root);const band=bandFx({...sc,band:sc.band===false?false:{y:.685,h:.255,at:sc.start+.05}},root),L=el(root,'fill'),front=el(root,'fill');
@@ -56,7 +59,7 @@ function dustCanvas(L){const cv=el(L,'abs',{},'','canvas');let im,g,cells,w,h,pa
   return{cv,setup(image,ww,hh){im=image;pad=Math.round(ww*.35);w=Math.round(ww);h=Math.round(hh);cv.width=w+pad*2;cv.height=h+pad*2;st(cv,{width:cv.width,height:cv.height});g=cv.getContext('2d');const s=Math.max(8,Math.round(w/66)),R=rnd(w+h);cells=[];for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s)cells.push([x,y,s,x/w*.58+(1-y/h)*.12+R()*.3,R(),R()])},
     draw(p,cx,cy){st(cv,{left:cx-cv.width/2,top:cy-cv.height/2});g.clearRect(0,0,cv.width,cv.height);if(p<=0){g.drawImage(im,pad,pad,w,h);return}const kx=im.naturalWidth/w,ky=im.naturalHeight/h;
       for(const[x,y,s,th,a,b]of cells){const q=(p*1.36-th)/.36;if(q<=0){g.globalAlpha=1;g.drawImage(im,x*kx,y*ky,s*kx,s*ky,pad+x,pad+y,s+.6,s+.6)}else if(q<1){const e=q*q,z=s*(1-.72*q);g.globalAlpha=(1-q)*.95;g.drawImage(im,x*kx,y*ky,s*kx,s*ky,pad+x-e*w*(.10+.24*a)+(b-.5)*w*.09*q,pad+y-e*h*(.02+.2*b)+(a-.5)*h*.1*q,z,z)}}g.globalAlpha=1}}}
-function props(sc,root){mint(root);const band=bandFx(sc,root),L=el(root,'fill'),front=el(root,'fill'),its=[];
+function props(sc,root){mint(root);const sheen=el(root,'fill',{pointerEvents:'none',opacity:.45}),band=bandFx(sc,root),L=el(root,'fill'),front=el(root,'fill'),its=[];
   sc.items.forEach((it,i)=>{const at=it.at,out=it.out??(sc.items[i+1]?sc.items[i+1].at+.02:sc.end+1),sz=(it.size??.62)*W,cx=(it.x??.5)*W,cy=(it.y??.5)*H,sh=el(L,'abs',{background:`radial-gradient(closest-side,rgba(${PLAN._theme.shadow},.38),rgba(${PLAN._theme.shadow},0))`}),wrap=el(L,'abs',{left:0,top:0,width:W,height:H}),im=img(wrap,A(it.src),{display:'none'}),D=dustCanvas(wrap),enter=it.enter||'pop',exit=it.exit||(sc.items[i+1]?'dust':'none');let hh=0,ww=0;
     sfx(enter==='drop'?at+.16:at,it.sfx||(enter==='slide'?'whoosh':enter==='drop'?'drop':'glint'),enter==='slide'?.7:1);if(exit==='fly')sfx(out-.3,'whoosh',.55);if(exit==='dust')sfx(out-.38,'dust',.9);
     UPD.push({layout(){const r=im.naturalHeight/im.naturalWidth||1;ww=Math.min(sz,H*.36/r);hh=ww*r;D.setup(im,ww,hh);st(sh,{width:ww*1.02,height:u(110),left:cx-ww*.51,top:cy+hh*.5+u(12)})}});
@@ -68,7 +71,9 @@ function props(sc,root){mint(root);const band=bandFx(sc,root),L=el(root,'fill'),
       else if(enter==='rise'){const p=E.back(prog(t,at,.7),1.1);ty=H*.34*(1-p);sx=lerp(.8,1,p);bl=u(14)*(1-prog(t,at,.25))}else{const p=E.pop(prog(t,at,.8));sx=lerp(.18,1,p);ro=-13*(1-E.out(prog(t,at,.45)))}
       const idle=t-at;ro+=(it.tilt??2.2)*Math.sin(idle*1.15);sx*=1+.035*prog(t,at+.5,2.5);const dp=exit==='dust'?prog(t,out-.4,.85):0;D.draw(dp,cx,cy);
       let sq=exit==='none'?prog(t,out,.2):0;if(exit==='fly'){const q=E.in(prog(t,out-.06,.34));tx-=W*1.15*q;ro-=16*q;bl=u(12)*q}if(exit==='zoom'){const q=prog(t,out-.05,.24);sx*=1+1.3*q*q;sq=q;bl=u(20)*q}st(wrap,{opacity:o*(1-sq),transformOrigin:`${cx}px ${cy}px`,transform:`perspective(${u(1800)}px) translateX(${tx}px) translateY(${ty+u(6)*Math.sin(idle*1.7)}px) rotateY(${ry+(it.spin??9)*Math.sin(idle*.8)}deg) rotate(${ro}deg) scale(${sx})`,filter:bl>.3?`blur(${bl}px)`:'none'});st(sh,{opacity:o*(1-dp)*clamp(sx)*(1-sq),transform:`translateX(${tx}px) scaleX(${enter==='drop'?clamp(1+ty/H,.1,1):sx})`})})});
-  return{dark:PLAN._theme.mode==='dark',behind:front,front,draw(t){band(t);its.forEach(f=>f(t))}}}
+  return{dark:PLAN._theme.mode==='dark',behind:front,front,draw(t){band(t);const dp=clamp((t-sc.start)/Math.max(.5,sc.end-sc.start));
+    sheen.style.background=`radial-gradient(58% 44% at ${lerp(20,82,E.softInOut(dp))}% ${lerp(22,74,dp)}%,rgba(255,255,255,${PLAN._theme.mode==='dark'?.06:.32}),transparent 72%)`;
+    L.style.transform=`scale(${logScale(1,1.03,dp)})`;its.forEach(f=>f(t))}}}
 
 /* ---------- map: routes fly from one country to another ---------- */
 function mapScene(sc,root){mint(root);const T=PLAN._theme,F=GEO.feature(WORLD,WORLD.objects.countries).features,find=n=>F.find(f=>f.properties.name.toLowerCase()===String(n).toLowerCase())||F.find(f=>f.properties.name.toLowerCase().includes(String(n).toLowerCase()));
@@ -193,13 +198,17 @@ function glasschart(sc,root){
     fillEl=el(tr,'lg-fill',{width:'0%'});
   }
 
+  // Subtle continuous diagonal light sweep (prevents dead static frames)
+  const sweep=el(card,'abs',{top:'-20%',bottom:'-20%',width:'38%',pointerEvents:'none',zIndex:0,background:'linear-gradient(105deg,transparent,rgba(255,255,255,.32) 50%,transparent)',transform:'translateX(-160%)'});
   // Progressive assemble SFX
-  sfx(sc.start+.08,'whoosh',.65);sfx(sc.start+.24,'glint',.75);if(badgeEl)sfx(sc.start+.18,'tick',.45);
+  sfx(sc.start+.08,'whoosh',.55);sfx(sc.start+.24,'glint',.55);if(badgeEl)sfx(sc.start+.18,'tick',.32);
   return{dark:isDark,behind:front,front,draw(t){
     if(sh)sh.draw(t-sc.start);
+    const dur=Math.max(.8,sc.end-sc.start),dp=clamp((t-sc.start)/dur);
     const p=E.back(prog(t,sc.start+.04,.52),.8);
-    card.style.opacity=prog(t,sc.start+.04,.20);
-    card.style.transform=`translateY(${u(44)*(1-p)}px) scale(${lerp(.94,1,p)*(1+.018*prog(t,sc.start+.4,Math.max(.8,sc.end-sc.start)))})`;
+    card.style.opacity=E.softLand(prog(t,sc.start+.04,.20));
+    card.style.transform=`translateY(${u(44)*(1-p)}px) scale(${lerp(.94,1,p)*logScale(1,1.032,dp)})`;
+    sweep.style.transform=`translateX(${lerp(-140,360,E.softInOut(dp))}%)`;
     // Staggered progressive assemble (icon/hdr -> badge -> main -> subtitle -> bar)
     const ph=E.out(prog(t,sc.start+.08,.32));
     hdr.style.opacity=ph;hdr.style.transform=`translateY(${u(14)*(1-ph)}px)`;

@@ -194,6 +194,7 @@ The rest of the toolbox loads on demand inside `render.py` so normal talking cli
 - 124 categorized shot recipe cards in `skills/bangla-reels-editor/references/shot-recipes/INDEX.md`.
 - Pre-render checks in `review.py` that flag duplicate consecutive words, trailing Bengali halants (`্`), repeated characters, and mixed Bangla/English digits as non-blocking `CONSIDER` hints.
 - Lightweight post-render checks in `scripts/look.py` (duration match, frozen stretches, end-hold, `-14 LUFS` loudness, and true peak) using only Python stdlib and FFmpeg.
+- Zero-freeze micro-motion on `plain`, `props`, and `glasschart` scenes, softer routine caption SFX with automatic pre-hit music dips (`-8 dB` for `0.24s` before strong hits), and an optional `--safezone` guide overlay on `render.py --stills` / `--sheet`.
 
 ## Reference files
 
@@ -217,3 +218,8 @@ The rest of the toolbox loads on demand inside `render.py` so normal talking cli
 ## Future improvements
 
 - A one-time `brand.json` preset to apply your default `--accent`, `font`, `watermark`, `--denoise`, `music`, and `--digits` across every reel.
+- Automatic J-cut and L-cut audio overlap (`0.10-0.15s`) across scene transitions so cuts disappear.
+- Built-in 0-3s hook pacing and breathing-beat presets (short caption-free windows for speaker expression).
+- Natural Bangla/English term balance rules (keeping tech terms like `Dropshipping`, `Facebook Ads`, `AI`, and `ROI` in English).
+- Context-aware `কী`/`কি` and digit check (English digits like `50%`, `2026` for tech/stats; Bangla digits like `৫ বছর`, `২০১৭` for stories).
+- Automated eye-line protection check and mute-readable cover/thumbnail frame generator.
