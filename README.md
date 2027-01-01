@@ -181,7 +181,7 @@ Video footage defaults to `Clean Pop Balanced` (`"grade": "clean"`), which opens
 
 ## Built-in toolbox
 
-Glass cards live in `engine/glass.css`. Light reels default to the **Specular Glass** system (`.card-peach`, `.card-lav`, `.card-amber`, `.card-mint`, `.card-white`), with **Borderless Shadow-XS** (`.card-shadow-xs`) and **Solid Frosted Glass** (`.card-frosted`) as fallbacks. When no `bgImage` is provided, matching pastel-to-white CSS gradients (`.bg-peach-soft`, `.bg-lav-soft`, `.bg-amber-soft`, `.bg-mint-soft`, `.bg-white-soft`) can be selected via `"bgTone"`. Dark variants (`.solid-glass`, `.liquid-glass`) only activate when a scene explicitly sets `"theme": "dark"`.
+Glass cards live in `engine/glass.css`. Light reels default to the **Specular Glass** system (`.card-peach`, `.card-lav`, `.card-amber`, `.card-mint`, `.card-white`), with **Borderless Shadow-XS** (`.card-shadow-xs`) and **Solid Frosted Glass** (`.card-frosted`) as fallbacks. When no `bgImage` is provided, the engine generates unlimited soft pastel-to-white diagonal gradients in the same format (seeded per scene, using `hsl(h, 78-94%, 92-95%) 0% -> #FFFFFF 74-80%`), and still supports named presets via `"bgTone": "peach|lav|amber|mint|white"`. Dark variants (`.solid-glass`, `.liquid-glass`) only activate when a scene explicitly sets `"theme": "dark"`.
 
 The `glasschart` card builds up in four layers: a top row with a Feather icon pill, title, and optional badge; an optional `iconImage` cutout alongside the metric and subtitle; a bottom progress or timeline bar; and a faint watermark icon in the corner.
 

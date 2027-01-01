@@ -2,7 +2,9 @@
 /* Every scene function gets (sc, root) and returns {draw(t), dark, behind, front}.
    behind = layer under the cut-out person, front = layer on top. */
 const BG_TONES={peach:'bg-peach-soft',lav:'bg-lav-soft',amber:'bg-amber-soft',mint:'bg-mint-soft',white:'bg-white-soft'};
-const mint=(root,band)=>{const tone=band?.bgTone||PLAN.bgTone;if(PLAN.bgImage&&!band?.bgTone){img(root,A(PLAN.bgImage),{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'})}else if(tone&&BG_TONES[tone]){el(root,'fill '+BG_TONES[tone])}else{el(root,'fill mint')}};
+// Unlimited procedural soft pastel -> #FFFFFF diagonal gradients in the exact Specular Glass recipe
+function randPastelBg(seed){const r=rnd(seed||1),h=Math.round(r()*360),s=Math.round(78+r()*16),l=Math.round(92+r()*3),ang=Math.round(125+r()*30),stop=Math.round(74+r()*6);return`linear-gradient(${ang}deg,hsl(${h},${s}%,${l}%) 0%,#FFFFFF ${stop}%)`}
+const mint=(root,band)=>{const tone=band?.bgTone||PLAN.bgTone;if(PLAN.bgImage&&!tone){img(root,A(PLAN.bgImage),{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'})}else if(tone&&BG_TONES[tone]){el(root,'fill '+BG_TONES[tone])}else{const seed=Math.round(((band?.start??0)+1)*997+(PLAN._theme?.hue??137)*13);el(root,'fill',{background:randPastelBg(seed)})}};
 function bandFx(sc,root){const b=(sc.band===false||(PLAN.bgImage&&sc.band!==true))?null:el(root,'band');const y1=(sc.band?.y??.585)*H,h=(sc.band?.h??.172)*H,at=sc.band?.at??sc.start+.12;
   return t=>{if(b){const p=E.expo(prog(t,at,.6));st(b,{top:y1-h*p,height:h*p,opacity:prog(t,at,.15)})}}}
 
@@ -34,7 +36,7 @@ function photo(sc,root){const cam=el(root,'fill',{transformOrigin:`${(sc.focus?.
     if(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);for(const[a,b,d,e]of D){if(sc.fx==='rain'){const y=((b+t*(1.5+d))%1.2-.1)*h,l=h*(.018+.03*d);c.strokeStyle=`rgba(225,240,235,${.12+.22*e})`;c.lineWidth=.8+d;c.beginPath();c.moveTo(a*w,y);c.lineTo(a*w-l*.06,y+l);c.stroke()}else{const y=((b-t*(.02+.03*d)+9)%1)*h,x=(a+.02*Math.sin(t*(.5+d)+e*6))*w;c.fillStyle=`rgba(255,255,240,${(.10+.35*e)*(.6+.4*Math.sin(t*2+e*9))})`;c.beginPath();c.arc(x,y,.8+2.4*d*d,0,7);c.fill()}}}}}}
 
 /* ---------- plain: mint canvas for text only ---------- */
-function plain(sc,root){mint(root);const bg=el(root,'fill',{pointerEvents:'none'}),sheen=el(bg,'fill',{opacity:.55}),b=sc.band?bandFx(sc,root):null,f=el(root,'fill');
+function plain(sc,root){mint(root,sc);const bg=el(root,'fill',{pointerEvents:'none'}),sheen=el(bg,'fill',{opacity:.55}),b=sc.band?bandFx(sc,root):null,f=el(root,'fill');
   return{dark:PLAN._theme.mode==='dark',behind:f,front:f,draw(t){b&&b(t);const p=clamp((t-sc.start)/Math.max(.5,sc.end-sc.start)),x=lerp(18,82,E.softInOut(p)),y=lerp(24,72,p);
     sheen.style.background=`radial-gradient(62% 48% at ${x}% ${y}%,rgba(255,255,255,${PLAN._theme.mode==='dark'?.07:.34}),transparent 72%)`;
     f.style.transform=`scale(${logScale(1,1.03,p)})`}}}
