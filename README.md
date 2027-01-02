@@ -223,7 +223,7 @@ The rest of the toolbox loads on demand inside `render.py` so normal talking cli
 - On a CPU-only machine, pass `cutout.py --model isnet` for lighter object cutouts. Rendering takes roughly 5 minutes per minute of video on two CPU cores.
 - Output defaults to 1080x1920 at 30 fps. Pass `--size` for landscape or square cuts, and `--denoise off` on `render.py` if your microphone is already clean.
 - Set `BRE_CACHE` to move downloaded matting models and custom sound packs out of `~/.cache/bangla-reels-editor` (an existing `~/.cache/kinetic-reel-editor` folder is reused automatically).
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists bundled fonts, icons, chart libraries, motion/3D packages, shot recipes, and first-run downloads.
+-  lists bundled fonts, icons, chart libraries, motion/3D packages, shot recipes, and first-run downloads.
 
 ## Future improvements
 
