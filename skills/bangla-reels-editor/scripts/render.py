@@ -176,6 +176,7 @@ def assets(P, base, work):
         if s["type"] == "brollsplit": add(s.get("topSrc")); add(s.get("botSrc"))
         if s["type"] == "notionpad": add(s.get("logo"))
         if s["type"] == "wallet": add(s.get("avatar"))
+        if s["type"] == "coursecard": [add(x.get("logo")) for x in s.get("items", []) if isinstance(x, dict)]
         if s["type"] == "textmask" and s.get("src"): add(s["src"])
         if s["type"] in ("orbit", "panel", "studio", "clean"): add(s.get("src"))
         if s["type"] == "scenic": add("scene:" + s.get("view", "garden")); [add(c["src"]) for c in s.get("cards", [])]
@@ -198,7 +199,7 @@ def assets(P, base, work):
     add(P.get("bgImage"))
     P["_assets"] = A; P["_broll"] = B
 
-REQ = {"talk": [], "photo": ["src"], "brollsplit": ["topSrc", "botSrc"], "fork": [], "notionpad": [], "wallet": [], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "glasschart": [], "textmask": ["text"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
+REQ = {"talk": [], "photo": ["src"], "brollsplit": ["topSrc", "botSrc"], "fork": [], "notionpad": [], "wallet": [], "coursecard": [], "plain": [], "grid": ["images"], "props": ["items"], "map": ["from", "to"], "phone": ["posts"], "cta": ["post"], "blueprint": ["src"], "glasschart": [], "textmask": ["text"], "orbit": [], "wall": ["items"], "panel": [], "world": ["stops"], "wave": [], "studio": [], "clean": [], "scenic": []}
 def validate(P):
     S = P.get("scenes") or die("plan has no scenes"); t = 0
     for i, s in enumerate(S):
@@ -254,7 +255,7 @@ def needed_vendors(P):
     for s in P.get("scenes", []):
         t = s.get("type")
         if t == "map": add("geo")
-        elif t == "wallet": add("feather")
+        elif t in ("wallet", "coursecard"): add("feather")
         elif t == "glasschart":
             add((s.get("iconLib") or "feather").lower())
             add((s.get("chartLib") or "chartjs").lower())
