@@ -24,7 +24,7 @@ Paste this into a new chat when you want to edit a clip:
 
 ```text
 Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 30fps Bangla reel.
-Keep Anek Bangla as the default font (800 Bold hero / 450 Regular lead; switch to noto-sans 850 for a tighter corporate look), transcribe with ElevenLabs Scribe v3 (auto-fallback to Gemini Transcribe 1), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
+Keep Anek Bangla as the default font (800 Bold hero / 520 Medium lead; switch to noto-sans 850 for a tighter corporate look), transcribe with ElevenLabs Scribe v3 (auto-fallback to Gemini Transcribe 1), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
 Do not cover the speaker's face with transitions. Keep a visual change every 3 to 5 seconds and match the style to the video.
 Use Light Liquid Glass cards, Feather icons, charts, shot recipes, or clean cutouts only when they fit what is being said.
 Default to assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with no black cards or flat horizontal bands, or generate a soft pastel to white diagonal gradient matching the accent colour. Keep caption colours consistent across frames.
@@ -32,11 +32,11 @@ Default to assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with no 
 
 ## Bangla fonts
 
-`Anek Bangla` (`"anek"`) is the default because its variable file (`100` to `800`) gives punchy, modern `800` ExtraBold headlines paired with clean `450` Regular lead/body text in one matching family. Switch `"font"` inside `plan.json` if a clip calls for another tone.
+`Anek Bangla` (`"anek"`) is the default because its variable file (`100` to `800`) gives punchy, modern `800` ExtraBold headlines paired with clean `520` Medium lead/body text in one matching family. Switch `"font"` inside `plan.json` if a clip calls for another tone.
 
 | Preset | Font | Notes |
 | --- | --- | --- |
-| `"anek"` | Anek Bangla (100 to 800) | Default for Bangla reels (800 Bold hero, 450 Regular body) |
+| `"anek"` | Anek Bangla (100 to 800) | Default for Bangla reels (800 Bold hero, 520 Medium body) |
 | `"noto-sans"` | Noto Sans Bengali (100 to 900) | Tighter corporate ExtraBold headlines (850) |
 | `"noto-serif"` | Noto Serif Bengali (100 to 900) | Editorial serif |
 | `"solaimanlipi"` | SolaimanLipi (400 + 700) | Classic news/blog look (slimmer strokes) |
