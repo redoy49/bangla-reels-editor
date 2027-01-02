@@ -18,31 +18,16 @@ Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 30fp
 Transcribe with ElevenLabs Scribe v3 (fallback to Gemini Transcribe 1). Show words.txt, a storyboard table, and preview stills before rendering final.mp4.
 ```
 
-## Samples
+## Sample
 
-<table>
+<table align="center">
   <tr>
-    <td width="25%" align="center"><b><code>kinetic</code> · Bangla v5 (final)</b><br><img src="previews/samples/bangla-v5-final-preview.gif" width="100%"><br><a href="previews/samples/bangla-v5-final-preview.mp4">Watch MP4</a></td>
-    <td width="25%" align="center"><b><code>kinetic</code> · Liquid Glass (Bn)</b><br><img src="previews/samples/bangla-liquid-glass-preview.gif" width="100%"><br><a href="previews/samples/bangla-liquid-glass-reel.mp4">Watch MP4</a></td>
-    <td width="25%" align="center"><b><code>kinetic</code> · Bangla, 49 s</b><br><img src="previews/samples/preview.gif" width="100%"></td>
-    <td width="25%" align="center"><b><code>kinetic</code> · English, 26 s</b><br><img src="previews/samples/cooler-preview.gif" width="100%"></td>
-  </tr>
-  <tr>
-    <td width="25%" align="center"><b><code>neon</code> · 41 s</b><br><img src="previews/samples/neon-preview.gif" width="100%"></td>
-    <td width="25%" align="center"><b><code>glow</code> · 23 s</b><br><img src="previews/samples/glow-preview.gif" width="100%"></td>
-    <td width="25%" align="center"><b><code>canvas</code> · 41 s</b><br><img src="previews/samples/canvas-preview.gif" width="100%"></td>
-    <td width="25%" align="center"><b><code>studio</code> / <code>aqua</code></b><br><img src="previews/samples/aqua-preview.gif" width="100%"></td>
+    <td width="26%" align="center"><b><code>kinetic</code> · Bangla v5 (final)</b><br><img src="previews/samples/bangla-v5-final-preview.gif" width="100%"><br><a href="previews/samples/bangla-v5-final-preview.mp4">Watch full preview (MP4)</a></td>
+    <td width="24%" align="center"><b>Hook behind speaker</b><br><img src="previews/samples/bangla-v5-final-1.jpg" width="100%"></td>
+    <td width="24%" align="center"><b>Liquid Glass wallet (1:1.98)</b><br><img src="previews/samples/bangla-v5-final-2.jpg" width="100%"></td>
+    <td width="24%" align="center"><b>Floating AI course cards</b><br><img src="previews/samples/bangla-v5-final-3.jpg" width="100%"></td>
   </tr>
 </table>
-
-<details>
-<summary><b>Still frames (Bangla v5 final)</b></summary>
-
-| Hook behind speaker | Liquid Glass wallet (1:1.98) | Floating AI course cards |
-| :---: | :---: | :---: |
-| <img src="previews/samples/bangla-v5-final-1.jpg" width="230"> | <img src="previews/samples/bangla-v5-final-2.jpg" width="230"> | <img src="previews/samples/bangla-v5-final-3.jpg" width="230"> |
-
-</details>
 
 ## Quick start
 
@@ -85,5 +70,6 @@ Extra helpers: `tts.py` (standalone TTS + SRT), `sounds.py add FOLDER` (custom S
 
 ## Notes & roadmap
 
+- **Helpers & QA:** `brand.json` preset (`--brand`, see `examples/brand.example.json`), automatic `cover.jpg` export on full renders (`--cover` / `coverAt`), `20 ms` click-free audio seam fades (`seamFade`), and `কী`/`কি` + mixed-digit hints in `review.py`.
 - Review `words.txt` before rendering; STT can still miss Bangla names or slang. Set `BRE_CACHE` to move cached models.
-- Planned: one-time `brand.json` preset, automatic J/L-cuts, 0-3s hook/breathing presets, Bangla/English balance & `কী`/`কি` checks, and cover frame export.
+- Planned: 0-3s hook/breathing presets and automated eye-line checks.

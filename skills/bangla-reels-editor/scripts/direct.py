@@ -9,7 +9,10 @@ from common import *
 from lexicon import *
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent"); ap.add_argument("--style", default="kinetic", choices=["auto", "kinetic", "neon", "glow", "canvas", "studio", "aqua"]); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--digits", default="auto", choices=["auto", "bn", "en"]); ap.add_argument("--voiceover", help="audio file for faceless mode (no source video)"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
+ap.add_argument("analysis"); ap.add_argument("--clips", help="clips.json from tighten.py"); ap.add_argument("--out", default="plan.json"); ap.add_argument("--accent"); ap.add_argument("--style", default="kinetic", choices=["auto", "kinetic", "neon", "glow", "canvas", "studio", "aqua"]); ap.add_argument("--mode"); ap.add_argument("--photos"); ap.add_argument("--logo"); ap.add_argument("--topic", default=""); ap.add_argument("--home"); ap.add_argument("--size", default="1080x1920"); ap.add_argument("--music", default="auto"); ap.add_argument("--digits", default="auto", choices=["auto", "bn", "en"]); ap.add_argument("--voiceover", help="audio file for faceless mode (no source video)"); ap.add_argument("--brand", help="optional brand.json preset (auto-loads brand.json next to --out if present)"); ap.add_argument("--fix", default="", help='spelling fixes: "wrong=right; two words=right; filler="'); a = ap.parse_args()
+_bpath = a.brand or next((p for p in (os.path.join(os.path.dirname(os.path.abspath(a.out)), "brand.json"), "brand.json") if os.path.isfile(p)), None)
+BRAND = json.load(open(_bpath, encoding="utf-8")) if _bpath and os.path.isfile(_bpath) else {}
+if BRAND: log(f"brand preset: {_bpath}")
 A = json.load(open(a.analysis, encoding="utf-8")); T = json.load(open(a.clips, encoding="utf-8")) if a.clips else None; faceless = bool(a.voiceover) or not A.get("width")
 W = [w for w in (T or A)["words"] if w["w"].strip()]; W or die("no words in the analysis: the clip has no speech, so write the plan by hand"); dur = (T or A)["duration"]; cuts = (T or A).get("cuts", []); OW, OH = map(int, a.size.split("x")); base = os.path.dirname(os.path.abspath(a.out)); home = a.home or HOME.get(A.get("lang"))
 def fix(W, rules):
@@ -22,7 +25,7 @@ def fix(W, rules):
         hit or log(f"note: --fix '{' '.join(x)}' was not found in the transcript")
     return W
 W = digits(fix([{**w, "w": nfc(w["w"])} for w in W], nfc(open(a.fix, encoding="utf-8").read() if os.path.isfile(a.fix) else a.fix)))
-_dig = ("bn" if A.get("lang") == "bn" else "en") if a.digits == "auto" else a.digits
+_dig = BRAND.get("digits", "bn" if A.get("lang") == "bn" else "en") if a.digits == "auto" else a.digits
 _en_digit_map = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 if _dig == "bn":
     W = [{**w, "w": bn_digits(w["w"])} for w in W]
@@ -241,18 +244,23 @@ else:
         else: clips.append(c)
 for s in S: s.pop("_fit", None)
 turn = next((f["ws"][0]["s"] for f in F if f["ws"][0]["s"] > dur * .42 and TURN.search(f["txt"])), dur * .55)
-theme = {"accent": a.accent}; a.mode and theme.update(mode=a.mode)
-if a.accent == "auto":
-    if faceless: theme = {"accent": "blue", "mode": a.mode or "dark", "why": ["faceless mode default"]}; print("colour: blue (faceless mode default)\n")
+_acc = a.accent or BRAND.get("accent") or "auto"
+_mode = a.mode or BRAND.get("mode")
+theme = {"accent": _acc}; _mode and theme.update(mode=_mode)
+if _acc == "auto":
+    if faceless: theme = {"accent": "blue", "mode": _mode or "dark", "why": ["faceless mode default"]}; print("colour: blue (faceless mode default)\n")
     else:
-        import palette; r = palette.choose(A["video"], show(W), a.topic, None, a.logo); theme = {"accent": r["accent"], "mode": a.mode or r["mode"], "why": r["why"]}; print(f"colour: {r['accent']} because it " + ", ".join(r["why"]) + (". Runners-up: " + ", ".join(x["accent"] for x in r["ranked"][1:3]) if r["ranked"] else "") + "\n")
+        import palette; r = palette.choose(A["video"], show(W), a.topic, None, a.logo); theme = {"accent": r["accent"], "mode": _mode or r["mode"], "why": r["why"]}; print(f"colour: {r['accent']} because it " + ", ".join(r["why"]) + (". Runners-up: " + ", ".join(x["accent"] for x in r["ranked"][1:3]) if r["ranked"] else "") + "\n")
+_mus = BRAND.get("music", a.music) if a.music == "auto" else a.music
 if faceless:
     vo = a.voiceover or A["video"]
-    Z = {"voiceover": os.path.relpath(vo, base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
+    Z = {"voiceover": os.path.relpath(vo, base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "size": [OW, OH], "theme": theme, "music": {"file": _mus, "switchAt": round(turn, 1)} if _mus != "none" else "none", "scenes": S}
 else:
-    Z = {"source": os.path.relpath(A["video"], base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": a.music, "switchAt": round(turn, 1)} if a.music != "none" else "none", "scenes": S}
-if style == "kinetic" and theme.get("mode") != "dark":
-    Z["bgImage"] = "bg:sky-white"
+    Z = {"source": os.path.relpath(A["video"], base), "digits": _dig, **({"style": style} if style != "kinetic" else {}), "clips": clips, "size": [OW, OH], "theme": theme, "music": {"file": _mus, "switchAt": round(turn, 1)} if _mus != "none" else "none", "scenes": S}
+for _bk in ("font", "grade", "denoise", "bgGrid", "watermark"):
+    if BRAND.get(_bk) is not None: Z[_bk] = BRAND[_bk]
+if BRAND.get("bgImage") is not None: Z["bgImage"] = BRAND["bgImage"]
+elif style == "kinetic" and theme.get("mode") != "dark": Z["bgImage"] = "bg:sky-white"
 if crop: Z["crop"] = crop
 json.dump(Z, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for s, w in log_: h = (s.get("captions") or [{}])[0].get("hero") or s.get("title") or s.get("box") or s.get("big") or s.get("name") or s.get("top") or s; print(f"{s['start']:6.2f}-{s['end']:5.2f} {s['type']:<9} {(' '.join(x[0] for x in h.get('words', [])) or '-')[:22]:<22} {h.get('anim',''):<8} -> {s.get('transition','end'):<6} {w}")

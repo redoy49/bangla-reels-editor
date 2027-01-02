@@ -82,8 +82,9 @@ for i, s in enumerate(S):
         if all(is_stop(w) for w in t.split()) and t: bad.append(f"{n}: '{t}' is a filler word as a headline: pick the word that carries the meaning")
     if s["type"] == "props" and len({it.get("at") for it in s["items"]}) != len(s["items"]): bad.append(f"{n}: two objects arrive at the same moment")
 def check_words(W):
-    """flag mechanical ASR glitches in transcript words (non-blocking CONSIDER tips)"""
+    """flag mechanical ASR glitches and common Bangla ki/kee hints (non-blocking CONSIDER tips)"""
     issues = []
+    _ki_q = re.compile(r"^(চাই|চান|চাও|করব|করবো|করবে|করতে|বলব|বলবো|হবে|হলো|হল|দরকার|শিখব|লিখব|কিনব|পাচ্ছি|ভাবছো|ভাবছেন)")
     for i, x in enumerate(W):
         w = x.get("w", "").strip()
         if not w: continue
@@ -95,7 +96,9 @@ def check_words(W):
             issues.append(f"transcript check: repeated char in '{w}' at {x.get('s', 0):.1f}s")
         if re.search(r"[0-9]", w) and re.search(r"[\u09e6-\u09ef]", w):
             issues.append(f"transcript check: mixed bn/en digits in '{w}' at {x.get('s', 0):.1f}s")
-    return issues[:6]
+        if norm(w) == "কি" and i + 1 < len(W) and _ki_q.match(norm(W[i + 1].get("w", ""))):
+            issues.append(f"Bangla grammar: 'কি {W[i+1]['w']}' at {x.get('s',0):.1f}s may need 'কী'")
+    return issues[:8]
 if a.analysis:
     A = json.load(open(a.clips or a.analysis, encoding="utf-8")); W = digits(A["words"])
     tip.extend(check_words(A["words"]))

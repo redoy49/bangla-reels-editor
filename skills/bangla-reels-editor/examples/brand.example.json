@@ -1,0 +1,12 @@
+{
+  "accent": "blue",
+  "mode": "light",
+  "font": "anek",
+  "bgImage": "bg:sky-white",
+  "bgGrid": true,
+  "grade": "clean",
+  "denoise": "light",
+  "digits": "bn",
+  "music": "auto",
+  "watermark": null
+}

@@ -82,7 +82,7 @@ def prep_source(P, base, work):
         if dm not in ("light", "full", "off"): dm = "light"
         v = f"{work}/voice_{key}" + ("" if dm == "light" else f"_{dm}") + ".wav"; P["_voice"] = v
         if not os.path.exists(v):
-            C = [(c["in"], c["out"]) if isinstance(c, dict) else c for c in clips]; f = ";".join(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(0,b-a-.008)}:d=0.008[a{i}]" for i, (a, b) in enumerate(C))
+            sf = max(.008, min(.06, float(P.get("seamFade", P.get("jcut", .020))))); C = [(c["in"], c["out"]) if isinstance(c, dict) else c for c in clips]; f = ";".join(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d={sf:.3f},afade=t=out:st={max(0,b-a-sf):.3f}:d={sf:.3f}[a{i}]" for i, (a, b) in enumerate(C))
             dn = {"light": "afftdn=nr=10:nf=-32,", "full": "afftdn=nr=18:nf=-28,", "off": ""}.get(dm, "afftdn=nr=10:nf=-32,")
             run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", f + ";" + "".join(f"[a{i}]" for i in range(len(C))) + f"concat=n={len(C)}:v=0:a=1,highpass=f=75,{dn}equalizer=f=3200:t=q:w=1.1:g=1.8,acompressor=threshold=-20dB:ratio=2.6:attack=8:release=140:makeup=2,loudnorm=I=-16:TP=-2:LRA=9[o]", "-map", "[o]", "-ar", 48000, "-ac", 2, v])
 
@@ -341,7 +341,7 @@ def mix(P, sfx, dur, base, work, out):
     run(["ffmpeg", "-v", "error", "-y", "-i", t, "-af", (f"volume={-14-float(m['input_i']):.2f}dB," if np.isfinite(float(m["input_i"])) else "") + "alimiter=limit=0.86:attack=2:release=60:level=false", "-ar", sr, "-c:a", "pcm_s16le", out])
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--safezone", action="store_true", help="overlay Reels/TikTok UI safe-zone guides on --stills/--sheet"); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--denoise", choices=("light", "full", "off"), help="voice noise reduction: light (default), full, or off"); ap.add_argument("--jobs", type=int, default=workers(4, .7)); ap.add_argument("--work"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("plan"); ap.add_argument("out", nargs="?"); ap.add_argument("--stills"); ap.add_argument("--sheet", type=int); ap.add_argument("--safezone", action="store_true", help="overlay Reels/TikTok UI safe-zone guides on --stills/--sheet"); ap.add_argument("--range"); ap.add_argument("--draft", action="store_true"); ap.add_argument("--cover", help="export a cover frame JPG (auto-saves cover.jpg on full renders)"); ap.add_argument("--denoise", choices=("light", "full", "off"), help="voice noise reduction: light (default), full, or off"); ap.add_argument("--jobs", type=int, default=workers(4, .7)); ap.add_argument("--work"); a = ap.parse_args()
     P = json.load(open(a.plan, encoding="utf-8")); base = os.path.dirname(os.path.abspath(a.plan)); work = os.path.abspath(a.work or os.path.join(base, ".render")); os.makedirs(work, exist_ok=True)
     if a.denoise is not None: P["denoise"] = a.denoise
     P["size"] = P.get("size", [1080, 1920]); P["fps"] = P.get("fps", 30)
@@ -416,5 +416,10 @@ def main():
     segs = [f.result() for f in fs]
     open(f"{work}/segs.txt", "w", encoding="utf-8").write("".join(f"file '{s}'\n" for s in segs)); cues = sounds.arrange(P, r["sfx"], base); mix(P, cues, dur, base, work, f"{work}/mix.wav")
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", 0, "-i", f"{work}/segs.txt", "-ss", lo, "-t", hi - lo, "-i", f"{work}/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", a.out])
+    if not a.range and not a.draft:
+        cov = a.cover or os.path.join(os.path.dirname(os.path.abspath(a.out)), "cover.jpg")
+        ct = float(P.get("coverAt", min(1.3, max(0.2, dur * 0.12))))
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ct:.2f}", "-i", a.out, "-frames:v", "1", "-q:v", "2", cov])
+        log(f"cover frame saved: {cov} (t={ct:.2f}s)")
     json.dump(cues, open(f"{work}/sfx_used.json", "w", encoding="utf-8")); print(f"{a.out}  {probe(a.out)['duration']:.2f}s, {len(cues)} sound cues{sounds.about(cues)}, rendered in {time.time()-t0:.0f}s")
 if __name__ == "__main__": main()
