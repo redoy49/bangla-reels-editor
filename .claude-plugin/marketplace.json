@@ -9,7 +9,7 @@
     {
       "name": "bangla-reels-editor",
       "source": "./",
-      "description": "Edits talking or faceless videos into vertical reels with SolaimanLipi Bangla captions, ElevenLabs Scribe v3 / Gemini Transcribe 1 STT, edge-tts/ElevenLabs v4 TTS, Solid/Liquid Glass UI, charts, Feather/Lucide icons, and 124 shot recipes.",
+      "description": "Edits talking or faceless videos into vertical reels with Anek Bangla captions, ElevenLabs Scribe v3 / Gemini Transcribe 1 STT, edge-tts/ElevenLabs v4 TTS, Solid/Liquid Glass UI, charts, Feather/Lucide icons, and 124 shot recipes.",
       "version": "2.0.0",
       "category": "productivity",
       "tags": ["video-editing", "bangla", "captions", "kinetic-typography", "reels", "shorts"]

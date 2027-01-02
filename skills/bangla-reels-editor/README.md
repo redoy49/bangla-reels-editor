@@ -1,6 +1,6 @@
 # Bangla Reels Editor
 
-Turns a talking video or plain Bangla script into a finished 9:16 reel: `SolaimanLipi` Bangla captions timed to the voice, text behind the speaker, Solid/Liquid Glass chart cards, 3D props, maps, transitions, sound effects, and music. The AI picks the style, colours, words, scenes, and animations for each video.
+Turns a talking video or plain Bangla script into a finished 9:16 reel: `Anek Bangla` Bangla captions timed to the voice, text behind the speaker, Solid/Liquid Glass chart cards, 3D props, maps, transitions, sound effects, and music. The AI picks the style, colours, words, scenes, and animations for each video.
 
 Six styles: **kinetic** (gradient words, 3D props, auto glass charts), **neon** (dark, glowing blue, glass), **glow** (lit yellow vlog), **canvas** (flat motion-graphics world), **studio** (orange italics, white studio), **aqua** (cool teal, bold white captions, airy white scenes). Say "edit this in the neon style", or let it choose.
 

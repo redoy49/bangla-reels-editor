@@ -74,11 +74,11 @@ BANGLA_FONTS = {
     "noto-sans": ("NotoSansBengali", 850, 500),
     "noto-serif": ("NotoSerifBengali", 800, 450),
     "tiro-bangla": ("TiroBangla", 400, 400),
-    "anek": ("KRE", 780, 450),
+    "anek": ("KRE", 800, 450),
 }
 STYLE_FONTS = [("Montserrat", "Montserrat.ttf", "100 900", {}), ("Anybody", "Anybody.ttf", "100 900", {"stretch": "50% 150%"}), ("InterI", "Inter-Italic.ttf", "100 900", {"style": "italic"}), ("ArimoI", "Arimo-Italic.ttf", "400 700", {"style": "italic"}), ("BarlowC", "BarlowCondensed-Bold.ttf", "700", {}), ("Jost", "Jost.ttf", "100 900", {}), ("Pinyon", "PinyonScript-Regular.ttf", "400", {}), ("Allura", "Allura-Regular.ttf", "400", {})]
 def pick_fonts(text, custom=None):
-    """bundled Bangla + English fonts only (SolaimanLipi default with Regular+Bold, Noto Sans Bengali, Noto Serif Bengali, Tiro Bangla, Anek Bangla)"""
+    """bundled Bangla + English fonts only (Anek Bangla default with 800 Bold hero + 450 Regular, Noto Sans Bengali, Noto Serif Bengali, SolaimanLipi, Tiro Bangla)"""
     b = os.path.join(SKILL, "assets/fonts/")
     bangla_faces = [
         {"family": "SolaimanLipi", "file": b + "SolaimanLipi.ttf", "weight": "400"},
@@ -89,7 +89,7 @@ def pick_fonts(text, custom=None):
         {"family": "KRE", "file": b + "AnekBangla.ttf", "weight": "100 800", "stretch": "75% 125%"},
     ]
     faces = bangla_faces + [{"family": "Inter", "file": b + "Inter.ttf", "weight": "100 900"}] + [{"family": n, "file": b + f, "weight": w, **x} for n, f, w, x in STYLE_FONTS]
-    fam = ["SolaimanLipi", "NotoSansBengali", "KRE"]; hw, lw = 700, 400
+    fam = ["KRE", "NotoSansBengali", "SolaimanLipi"]; hw, lw = 800, 450
     if custom:
         if isinstance(custom, str) and custom.lower() in BANGLA_FONTS:
             fn, hw, lw = BANGLA_FONTS[custom.lower()]
