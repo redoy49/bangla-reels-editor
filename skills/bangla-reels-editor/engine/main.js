@@ -13,10 +13,11 @@ const TRANS={
 
 window.init=async(plan)=>{PLAN=plan;[W,H]=plan.size;FPS=plan.fps;U=Math.min(W,H*.75)/1080;const r=document.documentElement.style,T=PLAN._theme=plan._theme;
   for(const k of['hi','lo','fhi','flo','pill','pillhi','band','bg1','bg2','bg3','shadow','alertPill','alertText'])r.setProperty('--'+k,T[k]);r.setProperty('--alert1',T.alert[0]);r.setProperty('--alert2',T.alert[1]);r.setProperty('--u',U+'px');r.setProperty('--font',plan._font.css);r.setProperty('--herow',plan._font.heroWeight||720);r.setProperty('--leadw',plan._font.leadWeight||430);
+  if(typeof TW_TEXT!=='undefined'){const tw=TW_TEXT[T.accent]||TW_TEXT.blue;if(tw){r.setProperty('--gtop','#FFFFFF');r.setProperty('--gmid',tw[0]);r.setProperty('--gbot',tw[1]);r.setProperty('--gltop',tw[2]);r.setProperty('--glmid',tw[3]);r.setProperty('--glbot',tw[4])}}
   for(const f of plan._font.faces){const F=new FontFace(f.family,`url("${f.url}")`,{weight:f.weight||'100 900',stretch:f.stretch||'normal',style:f.style||'normal'});await F.load();document.fonts.add(F)}
   const S=document.getElementById('stage');st(S,{width:W,height:H});
   PLAN._frames=(sc,t)=>{const i=Math.max(0,Math.min(plan._nframes-1,Math.round((sc.sourceAt!=null?sc.sourceAt+(Math.min(t,sc.freezeAt??1e9)-sc.start):Math.min(t,sc.freezeAt??1e9))*FPS))),n=String(i+1).padStart(6,'0');return{rgb:`${plan._work}/frames/${n}.jpg`,matte:sc._matte?`${plan._work}/matte/${n}.jpg`:null}};
-  PLAN._brollFrame=(sc,t)=>{const b=plan._broll[sc.src],i=Math.max(1,Math.min(b.n,Math.round((sc.from??0)*FPS+(t-sc.start)*FPS)+1));return`${b.dir}/${String(i).padStart(6,'0')}.jpg`};
+  PLAN._brollFrame=(sc,t,src,from)=>{const s=src??sc.src,f=from??sc.from??0,b=plan._broll[s],i=Math.max(1,Math.min(b.n,Math.round(f*FPS+(t-sc.start)*FPS)+1));return`${b.dir}/${String(i).padStart(6,'0')}.jpg`};
   STYLE=plan.style&&plan.style!=='kinetic'?STYLES[plan.style]:null;if(plan.style&&plan.style!=='kinetic'&&!STYLE)return{errors:['unknown style '+plan.style+': use '+['kinetic',...Object.keys(STYLES)].join(', ')]};
   const errs=[];
   plan.scenes.forEach((sc,i)=>{try{const root=el(S,'scene'),f=SCENES[sc.type];if(!f)throw Error('unknown scene type '+sc.type);const o=f(sc,root),D=[];

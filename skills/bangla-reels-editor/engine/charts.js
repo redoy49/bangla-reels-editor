@@ -101,14 +101,19 @@ window.renderChart = function (el, cfg) {
   }
 
   if (lib === 'frappe' && window.frappe && window.frappe.Chart) {
-    return new window.frappe.Chart(el, {
+    var fc = new window.frappe.Chart(el, {
       title: title,
       data: { labels: labels, datasets: [{ name: title || 'Value', values: values }] },
       type: type === 'bar' ? 'bar' : 'line',
       height: cfg.height || 460,
       colors: [color],
-      animate: 0
+      animate: 0,
+      lineOptions: { regionFill: type === 'area' ? 1 : 0, spline: 0, dotSize: 8, hideDots: 0 },
+      axisOptions: { xIsSeries: true }
     });
+    el.querySelectorAll('.x.axis text, .y.axis text').forEach(function (tx) { tx.style.fontSize = '18px'; tx.style.fontWeight = '700'; tx.style.fill = '#475569'; tx.style.fontFamily = 'inherit'; });
+    el.querySelectorAll('.dataset-0 path.line-graph-path').forEach(function (p) { p.style.strokeWidth = '6px'; });
+    return fc;
   }
   return null;
 };
