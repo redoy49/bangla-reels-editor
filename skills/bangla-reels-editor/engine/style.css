@@ -15,7 +15,7 @@ html,body{background:#000;overflow:hidden}
 .w,.g{display:inline-block;transform-origin:50% 60%}
 .g{transform-origin:50% 75%}
 .ink{display:inline-block;padding:.35em .12em;margin:-.35em -.12em;background-clip:text!important;-webkit-background-clip:text!important;color:transparent}
-.dark .lead,.dark .tail{color:#fff}.light .lead,.light .tail{color:#0b1509}
+.dark .lead,.dark .tail{color:#fff}.light .lead,.light .tail{color:var(--ink,#144998)}
 .dark .ink{background:linear-gradient(180deg,var(--gtop,#FFFFFF) 8%,var(--gmid,var(--fhi)) 48%,var(--gbot,var(--flo)) 98%)}
 .light .ink{background:linear-gradient(180deg,var(--gltop,var(--hi)) 2%,var(--glmid,var(--hi)) 44%,var(--glbot,var(--lo)) 96%)}
 .dark .hero{filter:drop-shadow(0 calc(8*var(--u)) calc(18*var(--u)) rgba(0,0,0,.55))}
