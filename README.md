@@ -5,7 +5,7 @@
 <h1 align="center">Bangla Reels Editor</h1>
 
 <p align="center">
-  Turn raw talking clips or plain Bangla scripts into 9:16 Reels, Shorts, and TikToks on your own machine.<br>
+  Turn talking clips or Bangla scripts into 9:16 Reels, Shorts, and TikToks locally.<br>
   Works with Claude Code, Codex, Gemini CLI, and Cursor.
 </p>
 
@@ -14,47 +14,23 @@
   <img alt="Bangla + English" src="https://img.shields.io/badge/language-Bangla%20%2B%20English-1f6feb">
 </p>
 
-I built this to edit Bangla talking videos without spending hours in a timeline editor. Python, Playwright (Chromium), FFmpeg, and OpenCV do the video work locally. Speech recognition uses ElevenLabs `scribe_v3` by default and automatically switches to Google `gemini-transcribe-1` if your ElevenLabs key is missing or fails. On mixed Bangla and English clips we tested, both hit around $0.20 per audio hour, and Scribe v3 kept English terms like `Dropshipping`, `Next.js`, and `GitHub` spelled cleanly instead of transliterating them.
+I built this because editing Bangla talking reels by hand eats too much time. Python, Playwright (Chromium), FFmpeg, and OpenCV handle the video locally. Speech recognition uses ElevenLabs `scribe_v3` and falls back to Google `gemini-transcribe-1` if the ElevenLabs key is missing or fails. On mixed Bangla and English clips we tested, both cost around $0.20 per audio hour, and Scribe v3 kept English words like `Dropshipping`, `Next.js`, and `GitHub` spelled right instead of transliterating them.
 
-If you do not have a camera recording, pass a script and `edge-tts` generates free Bangla narration (`eleven_v4` and `gemini-3.8-flash-tts` are also wired up). The editor handles word-timed captions, speaker cutouts for text behind the head, frosted glass cards, 3D props, maps, sound effects, and background music.
+If you have no camera recording, pass a script and `edge-tts` generates free Bangla narration (`eleven_v4` and `gemini-3.8-flash-tts` are also wired up).
 
 ## Master prompt
 
-Paste this into a new chat when you want to edit a clip:
+Paste this into a new chat to edit a clip:
 
 ```text
 Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 30fps Bangla reel.
-Keep Anek Bangla as the default font (800 Bold hero / 520 Medium lead; switch to noto-sans 850 for a tighter corporate look), transcribe with ElevenLabs Scribe v3 (auto-fallback to Gemini Transcribe 1), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
-Do not cover the speaker's face with transitions. Keep a visual change every 3 to 5 seconds and match the style to the video.
-Use cardless floating layouts ("cardless": true) over assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with the subtle rotated .grid-soft hairline grid (no black cards, black device bezels, or flat black small text — keep lead/tail in var(--ink) and hero words on one consistent 3-stop theme gradient across light pages, using Rose/Red only for alerts).
-Use frosted Liquid Glass device scenes (brollsplit, fork, notionpad, wallet, coursecard, phone with "glassFrame": true), Feather icons, 61 brand SVGs, charts, or clean cutouts only when they fit what is being said.
+Transcribe with ElevenLabs Scribe v3 (fallback to Gemini Transcribe 1), and show me words.txt, a storyboard table, and preview stills before rendering final.mp4.
+Follow the skill defaults (Anek Bangla 800/520, cardless floating graphics over sky-white.jpg + .grid-soft, theme ink instead of black small text, consistent hero gradients, and frosted glass device frames).
 ```
-
-## Bangla fonts
-
-`Anek Bangla` (`"anek"`) is the default because its variable file (`100` to `800`) gives punchy, modern `800` ExtraBold headlines paired with clean `520` Medium lead/body text in one matching family. Switch `"font"` inside `plan.json` if a clip calls for another tone.
-
-| Preset | Font | Notes |
-| --- | --- | --- |
-| `"anek"` | Anek Bangla (100 to 800) | Default for Bangla reels (800 Bold hero, 520 Medium body) |
-| `"noto-sans"` | Noto Sans Bengali (100 to 900) | Tighter corporate ExtraBold headlines (850) |
-| `"noto-serif"` | Noto Serif Bengali (100 to 900) | Editorial serif |
-| `"solaimanlipi"` | SolaimanLipi (400 + 700) | Classic news/blog look (slimmer strokes) |
-| `"tiro-bangla"` | Tiro Bangla (400) | Book serif, regular weight only |
-
-## Light-mode defaults & reusable scenes
-
-These defaults apply automatically in `engine/` and `direct.py` so every new Bangla reel stays airy and consistent:
-
-- **Cardless by default (`"cardless": true`):** Single-icon, metric, `fork`, and `glasschart` scenes float directly on `bg:sky-white` + `.grid-soft` (no heavy outer white boxes). Pass `"cardless": false` whenever you want a boxed Specular Glass card.
-- **Consistent text colors (no black small text):** Light `lead`/`tail` text renders in theme ink (`var(--ink, #144998)`), never flat black `#0b1509`. Keep light-mode hero words on one matching 3-stop Glass-Highlight gradient (`TW_TEXT` supports all 22 Tailwind CSS families via `"grad"`), reserving Rose/Red strictly for alerts.
-- **Subtle rotated square grid (`.grid-soft`):** `1px` hairline grid rotated `-11°` at `5.8%` opacity with a radial edge fade runs automatically on light graphic scenes (`"bgGrid": false` turns it off).
-- **Bangla matra clearance:** Captions automatically add positive `lead → hero` (`16px`) and `hero → tail` (`10px`) gaps with `lineHeight: 1.18` so conjuncts and vowels never touch.
-- **Liquid Glass device & showcase scenes:** `brollsplit` (2-pane video split + frosted pills), `fork` (2-path timeline), `notionpad` (compact frosted iPad Pro, `590px`), `wallet` (true `1:1.98` frosted iPhone, `650×1290`), `coursecard` (stacked floating module cards), and `phone` (`"glassFrame": true`).
 
 ## Samples
 
-Seven example clips cover the six base styles. `neon` and `canvas` share the same source footage, and so do `glow` and `studio`.
+Seven example clips cover the six base styles. `neon` and `canvas` share the same source clip, and so do `glow` and `studio`.
 
 <table>
   <tr>
@@ -72,9 +48,9 @@ Seven example clips cover the six base styles. `neon` and `canvas` share the sam
 </table>
 
 <details>
-<summary><b>Still frames from the Bangla Light Liquid Glass and <code>kinetic</code> reels</b></summary>
+<summary><b>Still frames from the Bangla Liquid Glass and <code>kinetic</code> reels</b></summary>
 
-| Hook behind speaker (`Clean Pop`) | Custom cutout, no blue band | Light Liquid Glass card (`bg:sky-white`) |
+| Hook behind speaker (`Clean Pop`) | Cutout on sky-white | Light Liquid Glass card |
 | :---: | :---: | :---: |
 | <img src="docs/samples/bangla-liquid-glass-1.jpg" alt="Bangla hook behind speaker with Clean Pop grade" width="230"> | <img src="docs/samples/bangla-liquid-glass-2.jpg" alt="White BMW i8 cutout on sky-white gradient" width="230"> | <img src="docs/samples/bangla-liquid-glass-3.jpg" alt="Light Liquid Glass card on sky-white background" width="230"> |
 
@@ -88,148 +64,121 @@ Seven example clips cover the six base styles. `neon` and `canvas` share the sam
 
 </details>
 
-## Styles and caption modes
-
-| Style | Look | Good for |
-| --- | --- | --- |
-| `kinetic` | Large gradient words, glass cards, maps, brand logos | Offers, stories, ads |
-| `neon` | Dark violet room, glowing blue type, glass panels | Tech, AI, business |
-| `glow` | Natural footage, lit yellow words, whip cuts | Vlogs, food, travel, products |
-| `canvas` | Flat red or white world with camera travel and list bars | Tips, tools, step lists |
-| `studio` | Orange italic type on dim footage, white number scenes | Advice, numbered lessons |
-| `aqua` | Cool teal room, white captions, airy white scenes | Courses, schools, services |
-
-Two caption modes are built in: the default `kinetic` gradient look and an optional `cinema` gold shimmer sweep (`"shimmer": true` on a caption, or `"look": "cinema"` in `plan.json`). You can also add `"underline": true` on a caption for a hand-drawn SVG marker stroke under key moments.
-
 ## Setup
 
-You need Python 3.9+, [FFmpeg](https://ffmpeg.org/download.html), about 1 GB of free disk space, and internet access for the first run. On Windows, run shell scripts in [Git Bash](https://git-scm.com/downloads/win).
+Requires Python 3.9+, [FFmpeg](https://ffmpeg.org/download.html), ~1 GB free disk space, and internet on the first run. On Windows, run `setup.sh` in [Git Bash](https://git-scm.com/downloads/win) and use `python` instead of `python3` in PowerShell.
 
 ```bash
 cd skills/bangla-reels-editor
 bash scripts/setup.sh
 ```
 
-In Windows PowerShell, use `python` instead of `python3` for the commands below (`setup.sh` itself runs in Git Bash).
-
-### API keys
-
-`edge-tts` is free and needs no key. For speech-to-text (or paid TTS), set an ElevenLabs key, a Gemini key, or both. When ElevenLabs is missing or fails, `analyze.py` falls back to Gemini automatically. You can also skip STT altogether by passing `--srt captions.srt`.
-
-Bash / macOS / Linux:
+Set `ELEVENLABS_API_KEY`, `GEMINI_API_KEY`, or both (optional `ELEVENLABS_VOICE_ID` for TTS). `edge-tts` needs no key, and `--srt captions.srt` skips STT completely.
 
 ```bash
-export ELEVENLABS_API_KEY="your_elevenlabs_key"
-export ELEVENLABS_VOICE_ID="your_voice_id"   # optional, for TTS
-export GEMINI_API_KEY="your_gemini_key"
+# Bash
+export ELEVENLABS_API_KEY="your_key"
+export GEMINI_API_KEY="your_key"
 ```
-
-Windows PowerShell:
 
 ```powershell
-$env:ELEVENLABS_API_KEY="your_elevenlabs_key"
-$env:ELEVENLABS_VOICE_ID="your_voice_id"     # optional, for TTS
-$env:GEMINI_API_KEY="your_gemini_key"
+# PowerShell
+$env:ELEVENLABS_API_KEY="your_key"
+$env:GEMINI_API_KEY="your_key"
 ```
 
-### Edit a talking video
+## Usage
+
+**Talking video** (omit `--render` first to check `words.txt`, `plan.json`, and `sheet.jpg`):
 
 ```bash
 python3 scripts/reel.py video.mp4 --lang bn --style auto --out job
+python3 scripts/render.py job/plan.json job/final.mp4 --denoise light
 ```
 
-Leave `--render` off to review first. The script stops after writing `job/words.txt`, `job/plan.json`, and `job/sheet.jpg`. Once the transcript and storyboard look right, run:
-
-```bash
-python3 scripts/render.py job/plan.json job/final.mp4
-```
-
-### Faceless mode (script to reel)
+**Faceless (script or voiceover only):**
 
 ```bash
 python3 scripts/reel.py --script script.txt --tts edge --style kinetic --render --out job
 python3 scripts/reel.py --voiceover voice.wav --srt voice.srt --render --out job
 ```
 
-### Common flags
-
-| Option | What it does |
-| --- | --- |
-| `--lang bn` | Spoken language (`auto` guesses) |
-| `--stt elevenlabs` | Speech-to-text: `elevenlabs` (default, `scribe_v3` with auto-fallback to `gemini-transcribe-1`) or `google` (`gemini-transcribe-1`) |
-| `--tts edge` | Voiceover for faceless mode: `edge` (free default), `elevenlabs` (`eleven_v4`), or `google` (`gemini-3.8-flash-tts`) |
-| `--digits auto` | Number formatting: `auto` (Bangla for `bn`), `bn`, or `en` |
-| `--style neon` | Pick `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua`, or `auto` |
-| `--logo logo.png` | Pull accent colours from your brand logo |
-| `--script script.txt` | Exact transcript (or voiceover script in faceless mode) |
-| `--srt captions.srt` | Skip speech recognition and use an existing SRT |
-| `--tighten` | Trim pauses and dead air |
-| `--size 1920x1080` | Override the default 1080x1920 frame |
-| `--denoise light` | On `render.py`: voice noise reduction (`light`, `full`, or `off`) |
-
-### Standalone TTS, custom SFX, and object cutout
+**Standalone helpers:**
 
 ```bash
 python3 scripts/tts.py --file script.txt -o voice.wav --srt voice.srt
 python3 scripts/sounds.py add path/to/sfx-folder
 python3 scripts/cutout.py product.jpg product.png --model birefnet
+python3 scripts/look.py job/final.mp4 --plan job/plan.json
 ```
 
-`sounds.py add` registers your own sound effect folder so the editor picks from it first and fills gaps from the bundled pack. `cutout.py` defaults to `birefnet` for cleaner edges around hair and glass; pass `--model isnet` if you want a lighter CPU run.
+`sounds.py add` puts your own sound effects first and fills gaps from the bundled pack. `cutout.py` uses `birefnet` for hair/glass edges (`--model isnet` is lighter on CPU). `look.py` checks duration, freezes, end-hold, `-14 LUFS` loudness, and true peak.
 
-## Default background and color grade
+| Flag | Default / options |
+| --- | --- |
+| `--lang` | `bn` (or `auto`, `en`, etc.) |
+| `--stt` | `elevenlabs` (`scribe_v3`, auto-fallback to `gemini-transcribe-1`) or `google` |
+| `--tts` | `edge` (free), `elevenlabs` (`eleven_v4`), or `google` (`gemini-3.8-flash-tts`) |
+| `--style` | `auto`, `kinetic`, `neon`, `glow`, `canvas`, `studio`, `aqua` |
+| `--digits` | `auto` (Bangla for `bn`), `bn`, or `en` |
+| `--logo` / `--script` / `--srt` | Brand colors / exact transcript / skip STT |
+| `--tighten` / `--size` | Cut dead air / override `1080x1920` |
+| `--denoise` (`render.py`) | `light` (default), `full`, or `off` |
 
-Light `kinetic` graphic, `props`, and `glasschart` scenes default to `skills/bangla-reels-editor/assets/backgrounds/sky-white.jpg` (`"bgImage": "bg:sky-white"`). It is a diagonal sky-blue to white gradient paired with `.light-liquid-glass` cards, so light reels stay free of black panels and flat horizontal bands.
+## Defaults, fonts, and styles
+
+- **Font:** `"anek"` (`Anek Bangla`, `800` Bold hero / `520` Medium lead and tail). Other presets: `"noto-sans"` (`850` corporate), `"noto-serif"`, `"solaimanlipi"` (`400`/`700`), and `"tiro-bangla"` (`400`).
+- **Colors and spacing:** Small light-mode text uses `var(--ink)` (never flat `#0b1509` black). Hero words stay on one consistent 3-stop Glass-Highlight gradient from the active theme (`TW_TEXT` covers all 22 Tailwind CSS families via `"grad"`), keeping Rose/Red for alerts. Bangla captions add positive vertical gaps (`16px` / `10px`, `lineHeight: 1.18`) so matras do not collide.
+- **Background and grade:** Light `kinetic` scenes default to `assets/backgrounds/sky-white.jpg` (`"bgImage": "bg:sky-white"`) with a subtle rotated `1px` grid (`.grid-soft`, `-11°`, `5.8%` opacity using `var(--shadow)`; disable with `"bgGrid": false`). Without `bgImage`, `mint()` accepts 27 `"bgTone"` names or generates soft pastel-to-white diagonal gradients. Footage defaults to `"grade": "clean"` (`Clean Pop Balanced`); also accepts `neutral`, `warm`, `cinema`, `classic`, or a `.cube`/`.3dl` LUT.
+- **Cardless by default:** Single-icon, metric, `fork`, and `glasschart` scenes render with `"cardless": true` in `direct.py` and float directly over the canvas. Set `"cardless": false` for a boxed Specular Glass card (`shadow-xs` and `frosted` fallbacks live in `engine/glass.css`; dark glass activates only with `"theme": "dark"`).
+- **Caption modes:** Default `kinetic` gradient, optional `cinema` gold shimmer (`"shimmer": true`), and optional hand-drawn SVG `"underline": true`.
+
+| Style | Look | Good for |
+| --- | --- | --- |
+| `kinetic` | Gradient headlines, glass/cardless visuals, maps, brand logos | Offers, stories, ads |
+| `neon` | Dark violet room, glowing blue type, glass panels | Tech, AI, business |
+| `glow` | Natural footage, lit yellow words, whip cuts | Vlogs, food, travel, products |
+| `canvas` | Flat red or white world with list bars | Tips, tools, step lists |
+| `studio` | Orange italic type on dim footage, white number scenes | Advice, numbered lessons |
+| `aqua` | Cool teal room, white captions, light white scenes | Courses, schools, services |
+
+## Reusable scenes and toolbox
+
+Libraries load on demand inside `render.py` so normal clips stay light (pass `"libs": ["gsap", "three"]` in `plan.json` for custom scenes):
+
+- `brollsplit` (2-pane video/photo split with frosted pills), `fork` (2-path SVG timeline, cardless-friendly), `notionpad` (compact `590px` frosted iPad Pro with live typing), `wallet` (`650x1290` `1:1.98` frosted iPhone with geometric card and Feather icons), `coursecard` (stacked floating module cards), `phone` (`"glassFrame": true` removes black bezels), and optional `textmask`.
+- Icons: Feather by default, Lucide fallback, and 61 official full-color brand SVGs in `assets/logos/` (`"logo:chatgpt"`, `"logo:notion"`, etc.).
+- Motion and shaders: 12 measured easing curves plus `logScale` zooms in `engine/core.js`, GSAP, Anime.js, Motion, Animate.css, Three.js, and WebGL `createShaderBg`.
+- Charts (`engine/charts.js`): `chartjs` (default), `echarts`, `highcharts` (needs a commercial license for paid products), `lightweight`, `d3`, `g2`, and `frappe` (`spline: 0`).
+- QA and pacing: `review.py` catches duplicate words, halants, repeated chars, and mixed digits; `render.py` keeps routine caption SFX soft, dips music `-8 dB` for `0.24s` before strong hits, and draws `--safezone` overlays on stills/sheets.
 
 <p align="center">
-  <img src="skills/bangla-reels-editor/assets/backgrounds/sky-white.jpg" alt="Default sky-blue to white diagonal gradient background" width="180">
+  <img src="skills/bangla-reels-editor/assets/backgrounds/sky-white.jpg" alt="Default sky-blue to white diagonal gradient background" width="160">
 </p>
 
-If a video needs another brand hue (emerald, coral, lavender, or warm cream), supply a soft pastel to white diagonal gradient at 1080x1920 and set `"bgImage": "path/to/your-bg.jpg"` in `plan.json`.
-
-Video footage defaults to `Clean Pop Balanced` (`"grade": "clean"`), which opens up flat phone shadows without pushing skin tones too warm. You can also pass `neutral`, `warm`, `cinema`, `classic`, or a Rec.709/sRGB `.cube`/`.3dl` LUT path.
-
-## Built-in toolbox
-
-Glass cards live in `engine/glass.css` and `engine/scenes.js`. Light reels default to the **Specular Glass** system with 27 named palettes: the 5 custom presets (`peach`, `lav`, `amber`, `mint`, `white`) plus all 22 Tailwind CSS color families (`slate` through `rose`), with **Borderless Shadow-XS** (`.card-shadow-xs`) and **Solid Frosted Glass** (`.card-frosted`) as fallbacks. When no `bgImage` is provided, the engine generates unlimited soft pastel-to-white diagonal gradients in the same format (or accepts any of the 27 named `"bgTone"` palettes). Dark variants (`.solid-glass`, `.liquid-glass`) only activate when a scene explicitly sets `"theme": "dark"`.
-
-The `glasschart` card builds up in four layers: a top row with a Feather icon pill, title, and optional badge; an optional `iconImage` cutout alongside the metric and subtitle; a bottom progress or timeline bar; and a faint watermark icon in the corner.
-
-The rest of the toolbox loads on demand inside `render.py` so normal talking clips stay light (pass `"libs": ["gsap", "three"]` in `plan.json` for custom scenes):
-
-- Feather Icons (`engine/icons.js`) by default, Lucide Icons as fallback, and 61 official full-color brand SVG marks in `assets/logos/` via `"logo:chatgpt"`, `"logo:notion"`, `"logo:shopify"`, `"logo:stripe"`, etc. (about 261 KB total).
-- 12 measured easing curves (`softLand`, `snapSettle`, `popOver`, `crashIn`, `accelExit`, `crashOut`, `softInOut`, and more) plus `logScale` zooms in `engine/core.js`. Optional `"type": "textmask"` plays video or photos inside large display text when explicitly requested.
-- Charts (`engine/charts.js`): `chartjs` (default), `echarts`, `highcharts`, `lightweight`, `d3`, `g2`, and `frappe`. Highcharts needs its own commercial license for paid products.
-- Motion and 3D (`engine/vendor/motion/`): GSAP, Anime.js, Motion, Animate.css, and Three.js, plus WebGL ambient backgrounds in `engine/shader.js` (`createShaderBg`).
-- 124 categorized shot recipe cards in `skills/bangla-reels-editor/references/shot-recipes/INDEX.md`.
-- Pre-render checks in `review.py` that flag duplicate consecutive words, trailing Bengali halants (`্`), repeated characters, and mixed Bangla/English digits as non-blocking `CONSIDER` hints.
-- Lightweight post-render checks in `scripts/look.py` (duration match, frozen stretches, end-hold, `-14 LUFS` loudness, and true peak) using only Python stdlib and FFmpeg.
-- Zero-freeze micro-motion on `plain`, `props`, and `glasschart` scenes, softer routine caption SFX with automatic pre-hit music dips (`-8 dB` for `0.24s` before strong hits), and an optional `--safezone` guide overlay on `render.py --stills` / `--sheet`.
-
-## Reference files
+## References
 
 | File | Purpose |
 | --- | --- |
 | [SKILL.md](skills/bangla-reels-editor/SKILL.md) | Agent workflow, rules, and per-video style guide |
-| [director.md](skills/bangla-reels-editor/references/director.md) | Editing rhythm and scene choices |
+| [director.md](skills/bangla-reels-editor/references/director.md) | Editing rhythm, pacing, and measured values |
 | [styles.md](skills/bangla-reels-editor/references/styles.md) | Style rules and graphics |
-| [plan-format.md](skills/bangla-reels-editor/references/plan-format.md) | Full reference for scenes, captions, and font presets |
+| [plan-format.md](skills/bangla-reels-editor/references/plan-format.md) | Schema for scenes, captions, fonts, and flags |
 | [shot-recipes/INDEX.md](skills/bangla-reels-editor/references/shot-recipes/INDEX.md) | 124 shot and motion recipe cards |
 | [annotated-plan.json](skills/bangla-reels-editor/examples/annotated-plan.json) | Sample edit plan |
 
 ## Notes
 
-- Speech recognition still misses Bangla names, prices, and slang now and then. Read `words.txt` before you render.
-- On a CPU-only machine, pass `cutout.py --model isnet` for lighter object cutouts. Rendering takes roughly 5 minutes per minute of video on two CPU cores.
-- Output defaults to 1080x1920 at 30 fps. Pass `--size` for landscape or square cuts, and `--denoise off` on `render.py` if your microphone is already clean.
-- Set `BRE_CACHE` to move downloaded matting models and custom sound packs out of `~/.cache/bangla-reels-editor` (an existing `~/.cache/kinetic-reel-editor` folder is reused automatically).
--  lists bundled fonts, icons, chart libraries, motion/3D packages, shot recipes, and first-run downloads.
+- Speech recognition still misses Bangla names, prices, and slang sometimes. Read `words.txt` before rendering.
+- Rendering takes roughly 5 minutes per minute of video on two CPU cores. Use `cutout.py --model isnet` on CPU-only machines and `--denoise off` for clean studio mics.
+- Set `BRE_CACHE` to move downloaded models and custom sound packs out of `~/.cache/bangla-reels-editor`.
+- Third-party credits and licenses live in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [assets/LICENSES.md](skills/bangla-reels-editor/assets/LICENSES.md), and [assets/logos/CREDITS.md](skills/bangla-reels-editor/assets/logos/CREDITS.md).
 
-## Future improvements
+## Roadmap
 
-- A one-time `brand.json` preset to apply your default `--accent`, `font`, `watermark`, `--denoise`, `music`, and `--digits` across every reel.
-- Automatic J-cut and L-cut audio overlap (`0.10-0.15s`) across scene transitions so cuts disappear.
-- Built-in 0-3s hook pacing and breathing-beat presets (short caption-free windows for speaker expression).
-- Natural Bangla/English term balance rules (keeping tech terms like `Dropshipping`, `Facebook Ads`, `AI`, and `ROI` in English).
-- Context-aware `কী`/`কি` and digit check (English digits like `50%`, `2026` for tech/stats; Bangla digits like `৫ বছর`, `২০১৭` for stories).
-- Automated eye-line protection check and mute-readable cover/thumbnail frame generator.
+- One-time `brand.json` preset for default `--accent`, `font`, `watermark`, `--denoise`, `music`, and `--digits`.
+- Automatic J-cut and L-cut audio overlap (`0.10-0.15s`) across scene transitions.
+- Built-in 0-3s hook pacing and caption-free breathing beats.
+- Bangla/English balance rules (keeping terms like `Dropshipping`, `Facebook Ads`, `AI`, and `ROI` in English).
+- Context-aware `কী`/`কি` and digit checks (`50%`, `2026` for stats vs `৫ বছর`, `২০১৭` for stories).
+- Automated eye-line protection and mute-readable cover frame export.
