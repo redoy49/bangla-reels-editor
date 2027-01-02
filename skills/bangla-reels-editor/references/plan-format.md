@@ -24,7 +24,7 @@ Only `scenes` is required (plus `source` for `talk`). Optional extras:
 - A clip can be `{"in": 7, "out": 15.4, "cx": 0.4, "zoom": 1.15}` to reframe just that part. Split `clips` at camera cuts and give each its own `cx`; for a speaker who looks sideways, leave space on the side they face.
 - `"fit": 0.82, "headTop": 0.05` on a clip shows more of the frame and grows the background above the head, for shots with no headroom. Needs landscape footage. Use it only on shots with a headline at the top, whose dark gradient covers the grown area. `headTop` comes from the analysis.
 - `grade`: `"auto"` (uses `clean` S-curve preset for `kinetic`, or style-specific look for matte styles), a named preset (`"clean"`, `"neutral"`, `"warm"`, `"cinema"`, `"classic"`), a Rec.709/sRGB `.cube`/`.3dl` LUT path (`lut3d`), `"none"`, or a raw ffmpeg filter string. `denoise`: `"light"` (default), `"full"`, or `"off"`.
-- `bgImage`: `"bg:sky-white"` (default for light `kinetic` scenes — airy sky-blue to white diagonal gradient from `assets/backgrounds/sky-white.jpg`), a custom image path relative to the plan (generate a matching soft pastel→white diagonal gradient for other accent colours), or `"none"`/`false` for the legacy plain gradient. When `bgImage` is active, horizontal flat bands on `props` stay hidden unless `"band": true` is explicitly set.
+- `bgImage`: `"bg:sky-white"` (default for light `kinetic` scenes — airy sky-blue to white diagonal gradient from `assets/backgrounds/sky-white.jpg`), a custom image path relative to the plan (generate a matching soft pastel→white diagonal gradient for other accent colours), or `"none"`/`false` for the legacy plain gradient. When `bgImage` is active, horizontal flat bands on `props` stay hidden unless `"band": true` is explicitly set. `bgGrid`: `true` by default on light graphic scenes (renders subtle `.grid-soft` rotated hairline square grid using `var(--shadow)`); set `"bgGrid": false` to disable.
 - `theme.accent`: `auto`, a colour name or a hex value. `theme.mode`: `light` or `dark`. `theme.topic` and `theme.logo` guide `auto`. Exact overrides: `hi`, `lo` (text gradient on graphics), `fhi`, `flo` (on footage), `band`, `bg1`, `bg2`, `bg3`, `pill`, `alertPill`. `recolorProps: false` keeps props green.
 - `music`: `"none"`, or `{"file": "song.mp3", "from": 12}`.
 - `voiceover`: an audio file when there is no source video. `font`: a bundled Bangla preset (`"anek"` default, `"noto-sans"`, `"noto-serif"`, `"solaimanlipi"`, `"tiro-bangla"`), a `.ttf` path, or `{"hero": "x.ttf", "heroWeight": 800}`.
@@ -85,7 +85,19 @@ Each item goes when the next arrives. `enter`: `pop`, `slide`, `rise`, `drop`, `
 
 **map** - routes from one country to another. `from`, `to` (English names; `to` can be a list), `fly` (seconds), `y` (where the destination settles, 0.34), `routes` (7). Put the caption at y 0.72.
 
-**phone** - scrolling social feed with reactions. `posts: [{"name", "image", "avatar", "time"}]`: 2-4 posts, stops on the last. `app` (header text), `reactAt`, `likeAt`, `reactions: false`.
+**phone** - scrolling social feed with reactions. `posts: [{"name", "image", "avatar", "time"}]`: 2-4 posts, stops on the last. `app` (header text), `reactAt`, `likeAt`, `reactions: false`, `glassFrame: true` (frosted silver-crystal Liquid Glass bezel instead of black).
+
+**brollsplit** - 2-pane vertical video/photo split with top/bottom dark scrims and frosted `.pill.glass` labels. Fields: `topSrc`, `botSrc`, `topFrom`, `botFrom`, `topPos`, `botPos`, `topLabel`, `topAt`, `botLabel`, `botAt`, `bottomPill`, `pillAt`.
+
+**fork** - 2-path SVG divergence timeline (`cardless: true` recommended). Fields: `fromLabel`, `toLabel`, `startLabel`, `badLine`, `goodLine`, `badPill`, `badTitle`, `goodPill`, `goodTitle`, `cardless`.
+
+**notionpad** - compact frosted Liquid Glass iPad Pro (`590px` tall) with live-typed checklist rows. Fields: `logo`, `url`, `savedLabel`, `appTitle`, `sidebar`, `activeNav`, `title`, `subtitle`, `footer`, `items: [{"text", "at", "dur"}]`.
+
+**wallet** - true `1:1.98` frosted Liquid Glass iPhone (`650×1290`) with geometric Fintech card, Feather SVG icons, and rounded-full transaction rows. Fields: `time`, `greeting`, `name`, `avatar`, `balanceLabel`, `currency`, `balance`, `delta`, `cardLast4`, `actions`, `txTitle`, `txMore`, `transactions: [{"title", "meta", "amount", "status", "icon", "tone", "strike", "at"}]`.
+
+**coursecard** - 3 stacked floating frosted module cards (no heavy outer box). Fields: `badge`, `accent`, `items: [{"num", "title", "sub", "logo", "icon", "pill", "color", "bg", "border", "at"}]`.
+
+**glasschart** - live chart (`chartjs`, `echarts`, `highcharts`, `lightweight`, `d3`, `g2`, `frappe` with `spline: 0`), single metric, or floating `iconImage` (`height: auto`, `iconSize`, `iconMaxH`). Defaults to `"cardless": true` in `direct.py` (set `"cardless": false` for a boxed Specular Glass card). Optional `compare: [bad, good]` pill row, `timeline: [start, end]`, `progress` (`0..1`), `badge`, `title`, `subtitle`. Caption overrides: `grad` (any of 22 Tailwind CSS families), `leadColor`, `tailColor`.
 
 **blueprint** - a line drawing sweeps in, then a scan makes it real. `src` (transparent cut-out or `prop:`), `drawAt`, `scanAt`, `y` (0.6), `size`. Optional `person: {"src", "at", "h", "x", "bottom"}` pops up in front.
 

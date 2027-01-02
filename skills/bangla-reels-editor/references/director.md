@@ -85,8 +85,8 @@ Automatic. Each cue below is a role, and `scripts/sounds.py` picks the recording
 
 ## 6. Measured values (for anyone extending the engine)
 
-- 1080 px wide frame. Hero 152 px growing to 200 px for short words, weight 720; lead and tail 85 px, weight 430; `xl` 430 px. Font: Anek Bangla.
-- Hero gradient #8BEA2F to #3CBA12 in the original green (other accents are generated to match its contrast), bright centre and soft shadow on footage. Mint background #E0FCD6 to white, band #BDFB5E, red #C4092E.
+- 1080 px wide frame. Hero 152 px growing to 200 px for short words, weight 800; lead and tail 85 px, weight 520; `xl` 430 px. Font: Anek Bangla (`"anek"` default).
+- Hero gradient uses 3-stop Glass-Highlight tokens derived from `theme.accent` (22 Tailwind CSS families via `TW_TEXT` + `"grad"`). Light `lead`/`tail` text uses `var(--ink)` (never flat black `#0b1509`). Light graphic scenes sit on `bg:sky-white` + subtle rotated `.grid-soft` (`1px`, `-11°`, `5.8%` opacity using `var(--shadow)`). Default single-icon, metric, `fork`, and `glasschart` scenes to `"cardless": true`.
 - Rise: up from 110-150 px, 0.42 s with slight overshoot, blur 16 px gone in 0.2 s. Letters: 0.095 s apart, 0.34 s each, from 12 % size. Lead: slides in 125 px from the right, 0.62 s. Exit: 0.24 s blur and drop.
 - Pill: a dot stretches open in 0.30 s, words rise inside 0.16 s later. Prop pop: 1.12 overshoot, 0.97 dip, settled at 0.8 s. Dust: 0.85 s, left to right.
 - Leak: 0.14 s in, 0.24 s out. Slide: 0.75 s. Speaker zoom 1.00 to about 1.12 per shot.
