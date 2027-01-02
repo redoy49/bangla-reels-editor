@@ -187,11 +187,11 @@ while k < N and style == "kinetic":
             _lbls.append((raw + (" " + unit if unit and unit != "%" else unit)).strip())
         down = "chartdown" in f["props"] or (len(_vals) >= 2 and _vals[-1] < _vals[0])
         if len(_vals) >= 2:
-            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "cardStyle": "specular", "card": "peach" if down else "mint", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "chartLib": "chartjs", "chartType": "area", "down": down, "title": show(f["hero"]), "labels": _lbls, "values": _vals, "captions": [cap(f, .16, k)]}
-            S.append(sc); log_.append((sc, "auto Specular Glass chart (spoken values)")); gr += 1; k += 1; continue
+            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "cardless": True, "cardStyle": "specular", "card": "peach" if down else "mint", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "chartLib": "chartjs", "chartType": "area", "down": down, "title": show(f["hero"]), "labels": _lbls, "values": _vals, "captions": [cap(f, .16, k)]}
+            S.append(sc); log_.append((sc, "auto cardless glass chart (spoken values)")); gr += 1; k += 1; continue
         if len(_vals) == 1:
-            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "cardStyle": "specular", "card": "peach" if down else "mint", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "down": down, "title": show(f["hero"]), "metric": _lbls[0], "captions": [cap(f, .16, k)]}
-            S.append(sc); log_.append((sc, "auto Specular Glass metric card (single spoken value)")); gr += 1; k += 1; continue
+            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "cardless": True, "cardStyle": "specular", "card": "peach" if down else "mint", "icon": "trending-down" if down else "trending-up", "iconLib": "feather", "down": down, "title": show(f["hero"]), "metric": _lbls[0], "captions": [cap(f, .16, k)]}
+            S.append(sc); log_.append((sc, "auto cardless glass metric (single spoken value)")); gr += 1; k += 1; continue
     if f["props"] and not force and not f["weak"] and d > .95:
         _ICON_MAP = {"coins": "dollar-sign", "cash": "dollar-sign", "chart": "trending-up", "chartdown": "trending-down", "clock": "clock", "hourglass": "clock", "globe": "globe", "laptop": "cpu", "keyboard": "terminal", "target": "target", "trophy": "award", "shop": "shopping-bag", "books": "book-open", "gradcap": "book", "lock": "lock", "mic": "mic", "camera": "camera", "chat": "message-circle", "bulb": "sun", "shield": "shield", "rocket": "zap", "briefcase": "briefcase", "bell": "bell", "calendar": "calendar", "calendar2026": "calendar", "calendar2027": "calendar", "house": "home", "plane": "navigation", "passport": "map-pin", "magnifier": "search", "folder": "folder", "headset": "headphones"}
         p = pickp(f["props"], f["txt"])
@@ -199,9 +199,9 @@ while k < N and style == "kinetic":
             down = (p == "chartdown")
             _CT = {"chartdown": "peach", "coins": "mint", "cash": "mint", "chart": "mint", "shop": "peach", "clock": "amber", "hourglass": "amber", "bulb": "amber", "trophy": "amber", "laptop": "lav", "keyboard": "lav", "rocket": "lav", "globe": "white", "shield": "white"}
             ct = _CT.get(p, "white")
-            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "cardStyle": "specular", "card": ct, "icon": _ICON_MAP.get(p, "star"), "iconLib": "feather", "down": down, "title": show(f["hero"]), "captions": [cap(f, .16, k)]}
+            sc = {"type": "glasschart", "start": s0, "end": s1, "theme": "light", "cardless": True, "cardStyle": "specular", "card": ct, "icon": _ICON_MAP.get(p, "star"), "iconLib": "feather", "down": down, "title": show(f["hero"]), "captions": [cap(f, .16, k)]}
             if f["neg"]: negpill(f, sc)
-            S.append(sc); log_.append((sc, f"'{show(f['hero'])}' -> Specular Glass ({ct}) + Feather icon ({_ICON_MAP.get(p, 'star')})")); gr += 1; k += 1; continue
+            S.append(sc); log_.append((sc, f"'{show(f['hero'])}' -> cardless floating ({ct}) + Feather icon ({_ICON_MAP.get(p, 'star')})")); gr += 1; k += 1; continue
     if photos and not force and (k % 3 == 1) and d > 1.2: ph = photos[used["photo"] % len(photos)]; used["photo"] += 1; sc = {"type": "photo", "start": s0, "end": s1, "src": ph, "fx": "rain" if f["neg"] else "dust", "captions": [cap(f, .16, k)]}; S.append(sc); log_.append((sc, "b-roll photo: check it fits the words")); gr += 1; k += 1; continue
     if S[-1]["type"] == "talk" and len(S) > 1 and S[-2]["type"] == "talk" and d > .95 and not force and not f["weak"]: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "text only: breaks up a run of speaker shots")); gr += 1; k += 1; continue
     if faceless: sc = {"type": "plain", "start": s0, "end": s1, "captions": [cap(f, .47, k)]}; S.append(sc); log_.append((sc, "faceless kinetic scene")); gr += 1; k += 1; continue

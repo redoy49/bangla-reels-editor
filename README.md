@@ -26,8 +26,8 @@ Paste this into a new chat when you want to edit a clip:
 Use skills/bangla-reels-editor/SKILL.md to edit input/video.mp4 into a 9:16 30fps Bangla reel.
 Keep Anek Bangla as the default font (800 Bold hero / 520 Medium lead; switch to noto-sans 850 for a tighter corporate look), transcribe with ElevenLabs Scribe v3 (auto-fallback to Gemini Transcribe 1), and show me words.txt plus a storyboard table and preview stills before rendering final.mp4.
 Do not cover the speaker's face with transitions. Keep a visual change every 3 to 5 seconds and match the style to the video.
-Use Light Liquid Glass cards, Feather icons, charts, shot recipes, or clean cutouts only when they fit what is being said.
-Default to assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with no black cards or flat horizontal bands, or generate a soft pastel to white diagonal gradient matching the accent colour. Keep caption colours consistent across frames.
+Use cardless floating layouts ("cardless": true) over assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with the subtle rotated .grid-soft hairline grid (no black cards, black device bezels, or flat black small text — keep lead/tail in var(--ink) and hero words on one consistent 3-stop theme gradient across light pages, using Rose/Red only for alerts).
+Use frosted Liquid Glass device scenes (brollsplit, fork, notionpad, wallet, coursecard, phone with "glassFrame": true), Feather icons, 61 brand SVGs, charts, or clean cutouts only when they fit what is being said.
 ```
 
 ## Bangla fonts
@@ -41,6 +41,16 @@ Default to assets/backgrounds/sky-white.jpg ("bgImage": "bg:sky-white") with no 
 | `"noto-serif"` | Noto Serif Bengali (100 to 900) | Editorial serif |
 | `"solaimanlipi"` | SolaimanLipi (400 + 700) | Classic news/blog look (slimmer strokes) |
 | `"tiro-bangla"` | Tiro Bangla (400) | Book serif, regular weight only |
+
+## Light-mode defaults & reusable scenes
+
+These defaults apply automatically in `engine/` and `direct.py` so every new Bangla reel stays airy and consistent:
+
+- **Cardless by default (`"cardless": true`):** Single-icon, metric, `fork`, and `glasschart` scenes float directly on `bg:sky-white` + `.grid-soft` (no heavy outer white boxes). Pass `"cardless": false` whenever you want a boxed Specular Glass card.
+- **Consistent text colors (no black small text):** Light `lead`/`tail` text renders in theme ink (`var(--ink, #144998)`), never flat black `#0b1509`. Keep light-mode hero words on one matching 3-stop Glass-Highlight gradient (`TW_TEXT` supports all 22 Tailwind CSS families via `"grad"`), reserving Rose/Red strictly for alerts.
+- **Subtle rotated square grid (`.grid-soft`):** `1px` hairline grid rotated `-11°` at `5.8%` opacity with a radial edge fade runs automatically on light graphic scenes (`"bgGrid": false` turns it off).
+- **Bangla matra clearance:** Captions automatically add positive `lead → hero` (`16px`) and `hero → tail` (`10px`) gaps with `lineHeight: 1.18` so conjuncts and vowels never touch.
+- **Liquid Glass device & showcase scenes:** `brollsplit` (2-pane video split + frosted pills), `fork` (2-path timeline), `notionpad` (compact frosted iPad Pro, `590px`), `wallet` (true `1:1.98` frosted iPhone, `650×1290`), `coursecard` (stacked floating module cards), and `phone` (`"glassFrame": true`).
 
 ## Samples
 
