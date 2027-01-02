@@ -37,10 +37,11 @@ function caption(sc,c,dark,layer){
   if(c.grad&&TW_TEXT[c.grad]){const g=TW_TEXT[c.grad];box.style.setProperty('--gtop','#FFFFFF');box.style.setProperty('--gmid',g[0]);box.style.setProperty('--gbot',g[1]);box.style.setProperty('--gltop',g[2]);box.style.setProperty('--glmid',g[3]);box.style.setProperty('--glbot',g[4])}
   const S={xl:430,l:152,m:120,s:92}[c.size||'l']||+c.size||152,small=c.small??(c.size==='xl'?96:c.size==='s'?66:85);
   const inner=el(box,'',{display:'flex',flexDirection:'column'}),rows=[];let rtl=false;
-  const row=(kind,part,def)=>{part=P_(part);const isH=kind==='hero',fs=isH?S:small,line=el(inner,kind,{fontSize:u(fs)});if(joined(part.text||part.words?.flat().join(' ')||'')){line.dir='rtl';rtl=true}
+  const hasBn=/[\u0980-\u09ff]/.test([c.lead,c.hero,c.tail].map(x=>x?(typeof x==='string'?x:(x.text||JSON.stringify(x.words||''))):'').join(''));
+  const row=(kind,part,def)=>{part=P_(part);const isH=kind==='hero',fs=isH?S:small,line=el(inner,kind,{fontSize:u(fs),...(hasBn&&!isH?{lineHeight:1.18}:{})});if(joined(part.text||part.words?.flat().join(' ')||'')){line.dir='rtl';rtl=true}
     const ws=normWords(part,def,isH?.13:.10),anim=part.anim||(isH?(c.anim||'rise'):kind==='lead'?'drift':ws.length>2?'rise':'drift');
-    if(kind==='lead')st(line,{marginBottom:u((c.gap??0)-Math.min(S,170)*.07),position:'relative',zIndex:2});
-    if(kind==='tail')st(line,{marginTop:u(-Math.min(S,170)*.06),alignSelf:part.align==='left'?'flex-start':part.align==='center'?'center':'flex-end'});
+    if(kind==='lead')st(line,{marginBottom:u(c.gap!=null?c.gap:(hasBn?16:-Math.min(S,170)*.07)),position:'relative',zIndex:2});
+    if(kind==='tail')st(line,{marginTop:u(c.tailGap!=null?c.tailGap:(hasBn?10:-Math.min(S,170)*.06)),alignSelf:part.align==='left'?'flex-start':part.align==='center'?'center':'flex-end'});
     if(kind==='lead'&&part.align)st(line,{alignSelf:{left:'flex-start',center:'center',right:'flex-end'}[part.align]});
     if(isH)st(line,{alignSelf:{center:'center',right:'flex-end'}[part.align||c.align]||'flex-start'});
     ws.forEach(([w,at],i)=>{const word=el(line,'w',i?{marginInlineStart:isH?'.27em':'.25em'}:{});
